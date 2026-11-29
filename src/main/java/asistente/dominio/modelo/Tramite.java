@@ -1,4 +1,4 @@
-package asistente.modelo;
+package asistente.dominio.modelo;
 
 /**
  * Procedimiento del TUPA publicado en la base de conocimiento.

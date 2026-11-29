@@ -1,6 +1,6 @@
 package asistente.controlador;
 
-import asistente.modelo.Tramite;
+import asistente.dominio.modelo.Tramite;
 import asistente.servicio.ServicioOrientacion;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;

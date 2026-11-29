@@ -1,4 +1,4 @@
-package asistente.modelo;
+package asistente.dominio.modelo;
 
 /**
  * Opción de una pregunta guiada; conduce a otra pregunta o a un trámite.

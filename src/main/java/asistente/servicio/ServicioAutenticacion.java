@@ -2,7 +2,8 @@ package asistente.servicio;
 
 import asistente.dao.BitacoraDAO;
 import asistente.dao.UsuarioAdministrativoDAO;
-import asistente.modelo.UsuarioAdministrativo;
+import asistente.dominio.excepcion.ReglaNegocioException;
+import asistente.dominio.modelo.UsuarioAdministrativo;
 import org.mindrot.jbcrypt.BCrypt;
 
 /**

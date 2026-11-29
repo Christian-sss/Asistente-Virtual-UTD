@@ -1,4 +1,4 @@
-package asistente.modelo;
+package asistente.dominio.modelo;
 
 /**
  * Revisión preliminar temporal de un documento cargado.

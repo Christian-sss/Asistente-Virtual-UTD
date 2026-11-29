@@ -1,13 +1,15 @@
 package asistente.servicio;
 
-import asistente.modelo.Tramite;
+import asistente.dominio.modelo.Tramite;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.ObjectInputFilter;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
+import java.io.ObjectStreamClass;
 
 /**
  * Copia de la versión publicada de un trámite (RN-11): mientras un cambio espera la validación del
@@ -16,7 +18,7 @@ import java.io.ObjectOutputStream;
 final class VersionPublicada {
 
     private static final ObjectInputFilter FILTRO = ObjectInputFilter.Config.createFilter(
-            "asistente.modelo.*;java.util.*;java.lang.*;java.math.*;java.time.*;maxdepth=20;!*");
+            "asistente.dominio.modelo.*;java.util.*;java.lang.*;java.math.*;java.time.*;maxdepth=20;!*");
 
     private VersionPublicada() {
     }
@@ -36,11 +38,35 @@ final class VersionPublicada {
         if (datos == null) {
             return null;
         }
-        try (ObjectInputStream in = new ObjectInputStream(new ByteArrayInputStream(datos))) {
+        try (ObjectInputStream in = new LectorCompatible(new ByteArrayInputStream(datos))) {
             in.setObjectInputFilter(FILTRO);
             return (Tramite) in.readObject();
         } catch (IOException | ClassNotFoundException | ClassCastException e) {
             return null;
+        }
+    }
+
+    /**
+     * Lee también las versiones guardadas antes de reorganizar el modelo en el paquete
+     * asistente.dominio.modelo (antes asistente.modelo).
+     */
+    private static final class LectorCompatible extends ObjectInputStream {
+
+        private static final String PAQUETE_ANTERIOR = "asistente.modelo.";
+        private static final String PAQUETE_ACTUAL = "asistente.dominio.modelo.";
+
+        LectorCompatible(InputStream in) throws IOException {
+            super(in);
+        }
+
+        @Override
+        protected Class<?> resolveClass(ObjectStreamClass desc) throws IOException, ClassNotFoundException {
+            String nombre = desc.getName();
+            if (nombre.startsWith(PAQUETE_ANTERIOR)) {
+                return Class.forName(PAQUETE_ACTUAL + nombre.substring(PAQUETE_ANTERIOR.length()), false,
+                        VersionPublicada.class.getClassLoader());
+            }
+            return super.resolveClass(desc);
         }
     }
 }

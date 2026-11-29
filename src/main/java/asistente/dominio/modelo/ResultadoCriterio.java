@@ -1,4 +1,4 @@
-package asistente.modelo;
+package asistente.dominio.modelo;
 
 /**
  * Resultado de un criterio de la revisión: Cumple, Observado o No verificable.

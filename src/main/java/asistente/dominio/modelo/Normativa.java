@@ -1,4 +1,4 @@
-package asistente.modelo;
+package asistente.dominio.modelo;
 
 /**
  * Norma, directiva o reglamento que sustenta requisitos.

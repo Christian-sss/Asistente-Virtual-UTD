@@ -1,6 +1,6 @@
 package asistente.controlador;
 
-import asistente.modelo.Tramite;
+import asistente.dominio.modelo.Tramite;
 import asistente.servicio.GeneradorHojaRutaPdf;
 import asistente.servicio.ServicioOrientacion;
 import jakarta.servlet.ServletException;

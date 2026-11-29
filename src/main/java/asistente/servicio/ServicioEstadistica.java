@@ -1,10 +1,11 @@
 package asistente.servicio;
 
-import asistente.dao.EstadisticaDAO;
-import asistente.dao.EstadisticaDAO.Reporte;
 import asistente.dao.BitacoraDAO;
-import asistente.modelo.Retroalimentacion;
-import asistente.modelo.UsuarioAdministrativo;
+import asistente.dao.EstadisticaDAO.Reporte;
+import asistente.dao.EstadisticaDAO;
+import asistente.dominio.excepcion.ReglaNegocioException;
+import asistente.dominio.modelo.Retroalimentacion;
+import asistente.dominio.modelo.UsuarioAdministrativo;
 
 import java.time.LocalDate;
 import java.util.List;

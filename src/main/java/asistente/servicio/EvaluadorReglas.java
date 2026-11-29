@@ -1,7 +1,7 @@
 package asistente.servicio;
 
-import asistente.modelo.ReglaRevision;
-import asistente.modelo.ResultadoCriterio;
+import asistente.dominio.modelo.ReglaRevision;
+import asistente.dominio.modelo.ResultadoCriterio;
 
 import java.util.ArrayList;
 import java.util.List;

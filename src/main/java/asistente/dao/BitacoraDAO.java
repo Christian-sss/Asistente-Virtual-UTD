@@ -1,6 +1,6 @@
 package asistente.dao;
 
-import asistente.modelo.BitacoraCambio;
+import asistente.dominio.modelo.BitacoraCambio;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;

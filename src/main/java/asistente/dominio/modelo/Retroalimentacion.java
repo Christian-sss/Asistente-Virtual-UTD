@@ -1,4 +1,4 @@
-package asistente.modelo;
+package asistente.dominio.modelo;
 
 /**
  * Reporte anónimo de información inexacta sobre un trámite (RF-11).

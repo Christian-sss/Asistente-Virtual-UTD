@@ -1,7 +1,7 @@
 package asistente.controlador;
 
-import asistente.modelo.UsuarioAdministrativo;
-import asistente.servicio.ReglaNegocioException;
+import asistente.dominio.excepcion.ReglaNegocioException;
+import asistente.dominio.modelo.UsuarioAdministrativo;
 import asistente.servicio.ServicioUsuarios;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;

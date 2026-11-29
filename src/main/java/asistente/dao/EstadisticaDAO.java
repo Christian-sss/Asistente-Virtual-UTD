@@ -1,7 +1,7 @@
 package asistente.dao;
 
-import asistente.modelo.ResultadoCriterio;
-import asistente.modelo.Retroalimentacion;
+import asistente.dominio.modelo.ResultadoCriterio;
+import asistente.dominio.modelo.Retroalimentacion;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;

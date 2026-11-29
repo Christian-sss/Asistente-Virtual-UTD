@@ -1,11 +1,11 @@
 package asistente.controlador;
 
-import asistente.modelo.CanalDigital;
-import asistente.modelo.Dependencia;
-import asistente.modelo.PuntoAtencion;
-import asistente.modelo.ReglaDerivacion;
-import asistente.modelo.UsuarioAdministrativo;
-import asistente.servicio.ReglaNegocioException;
+import asistente.dominio.excepcion.ReglaNegocioException;
+import asistente.dominio.modelo.CanalDigital;
+import asistente.dominio.modelo.Dependencia;
+import asistente.dominio.modelo.PuntoAtencion;
+import asistente.dominio.modelo.ReglaDerivacion;
+import asistente.dominio.modelo.UsuarioAdministrativo;
 import asistente.servicio.ServicioUbicacion;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;

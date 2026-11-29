@@ -1,8 +1,8 @@
 package asistente.servicio;
 
 import asistente.dao.UbicacionDAO;
-import asistente.modelo.Dependencia;
-import asistente.modelo.ReglaDerivacion;
+import asistente.dominio.modelo.Dependencia;
+import asistente.dominio.modelo.ReglaDerivacion;
 
 import java.util.ArrayList;
 import java.util.Comparator;

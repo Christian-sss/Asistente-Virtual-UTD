@@ -1,4 +1,4 @@
-package asistente.modelo;
+package asistente.dominio.modelo;
 
 /**
  * Regla parametrizada que evalúa un criterio formal del documento.

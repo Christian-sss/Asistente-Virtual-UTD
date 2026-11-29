@@ -1,8 +1,8 @@
 package asistente.controlador;
 
-import asistente.modelo.RevisionDocumento;
+import asistente.dominio.excepcion.ReglaNegocioException;
+import asistente.dominio.modelo.RevisionDocumento;
 import asistente.servicio.GeneradorHojaRutaPdf;
-import asistente.servicio.ReglaNegocioException;
 import asistente.servicio.ServicioOrientacion;
 import asistente.servicio.ServicioRevisionDocumental;
 import jakarta.servlet.ServletException;
@@ -52,7 +52,7 @@ public class RevisionServlet extends ServletBase {
         Integer sel = entero(req, "tramite");
         req.setAttribute("tramiteSel", sel);
         if (sel != null) {
-            asistente.modelo.Tramite t = orientacion.obtenerTramitePublicado(sel);
+            asistente.dominio.modelo.Tramite t = orientacion.obtenerTramitePublicado(sel);
             if (t != null) {
                 req.setAttribute("requisitos", t.getRequisitos());
             }

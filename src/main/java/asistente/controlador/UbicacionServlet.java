@@ -1,10 +1,10 @@
 package asistente.controlador;
 
-import asistente.modelo.CanalDigital;
-import asistente.modelo.Dependencia;
-import asistente.modelo.Paso;
-import asistente.modelo.PuntoAtencion;
-import asistente.modelo.Tramite;
+import asistente.dominio.modelo.CanalDigital;
+import asistente.dominio.modelo.Dependencia;
+import asistente.dominio.modelo.Paso;
+import asistente.dominio.modelo.PuntoAtencion;
+import asistente.dominio.modelo.Tramite;
 import asistente.servicio.ServicioEstadistica;
 import asistente.servicio.ServicioOrientacion;
 import asistente.servicio.ServicioUbicacion;

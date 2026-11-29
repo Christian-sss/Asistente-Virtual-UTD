@@ -1,9 +1,9 @@
-package asistente.modelo;
+package asistente.dominio.modelo;
 
 /**
- * Paso ordenado de la hoja de ruta de un trámite.
+ * Requisito de un trámite, sustentado en uno o más artículos normativos.
  */
-public class Paso implements java.io.Serializable {
+public class Requisito implements java.io.Serializable {
 
     private static final long serialVersionUID = 1L;
 
@@ -11,9 +11,8 @@ public class Paso implements java.io.Serializable {
     private int idTramite;
     private int orden;
     private String descripcion;
-    private boolean pagoPrevio;
-    private Integer idPunto;
-    private PuntoAtencion punto;
+    private boolean obligatorio;
+    private java.util.List<ArticuloNormativo> articulos = new java.util.ArrayList<>();
 
     public int getId() {
         return id;
@@ -47,27 +46,19 @@ public class Paso implements java.io.Serializable {
         this.descripcion = descripcion;
     }
 
-    public boolean isPagoPrevio() {
-        return pagoPrevio;
+    public boolean isObligatorio() {
+        return obligatorio;
     }
 
-    public void setPagoPrevio(boolean pagoPrevio) {
-        this.pagoPrevio = pagoPrevio;
+    public void setObligatorio(boolean obligatorio) {
+        this.obligatorio = obligatorio;
     }
 
-    public Integer getIdPunto() {
-        return idPunto;
+    public java.util.List<ArticuloNormativo> getArticulos() {
+        return articulos;
     }
 
-    public void setIdPunto(Integer idPunto) {
-        this.idPunto = idPunto;
-    }
-
-    public PuntoAtencion getPunto() {
-        return punto;
-    }
-
-    public void setPunto(PuntoAtencion punto) {
-        this.punto = punto;
+    public void setArticulos(java.util.List<ArticuloNormativo> articulos) {
+        this.articulos = articulos;
     }
 }

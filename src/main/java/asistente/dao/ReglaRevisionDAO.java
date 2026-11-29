@@ -1,6 +1,6 @@
 package asistente.dao;
 
-import asistente.modelo.ReglaRevision;
+import asistente.dominio.modelo.ReglaRevision;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;

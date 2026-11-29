@@ -1,7 +1,7 @@
 package asistente.controlador;
 
-import asistente.modelo.PreguntaGuia;
-import asistente.servicio.ReglaNegocioException;
+import asistente.dominio.excepcion.ReglaNegocioException;
+import asistente.dominio.modelo.PreguntaGuia;
 import asistente.servicio.ServicioOrientacion;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;

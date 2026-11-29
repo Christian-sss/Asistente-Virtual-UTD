@@ -1,7 +1,7 @@
 package asistente.servicio;
 
 import asistente.dao.NormativaDAO;
-import asistente.modelo.Normativa;
+import asistente.dominio.modelo.Normativa;
 
 import java.util.List;
 

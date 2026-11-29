@@ -1,7 +1,7 @@
 package asistente.controlador;
 
 import asistente.dao.EstadisticaDAO.Reporte;
-import asistente.servicio.ReglaNegocioException;
+import asistente.dominio.excepcion.ReglaNegocioException;
 import asistente.servicio.ServicioEstadistica;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;

@@ -1,4 +1,4 @@
-package asistente.modelo;
+package asistente.dominio.modelo;
 
 /**
  * Regla que deriva una consulta a la dependencia competente según palabras clave (RF-10, RF-14, RN-13).

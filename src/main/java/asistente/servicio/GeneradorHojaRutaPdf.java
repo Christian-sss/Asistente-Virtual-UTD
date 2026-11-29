@@ -1,10 +1,10 @@
 package asistente.servicio;
 
-import asistente.modelo.ArticuloNormativo;
-import asistente.modelo.Paso;
-import asistente.modelo.PuntoAtencion;
-import asistente.modelo.Requisito;
-import asistente.modelo.Tramite;
+import asistente.dominio.modelo.ArticuloNormativo;
+import asistente.dominio.modelo.Paso;
+import asistente.dominio.modelo.PuntoAtencion;
+import asistente.dominio.modelo.Requisito;
+import asistente.dominio.modelo.Tramite;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;

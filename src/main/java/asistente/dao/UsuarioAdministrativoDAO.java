@@ -1,6 +1,6 @@
 package asistente.dao;
 
-import asistente.modelo.UsuarioAdministrativo;
+import asistente.dominio.modelo.UsuarioAdministrativo;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;

@@ -2,8 +2,9 @@ package asistente.servicio;
 
 import asistente.dao.BitacoraDAO;
 import asistente.dao.TramiteDAO;
-import asistente.modelo.Tramite;
-import asistente.modelo.UsuarioAdministrativo;
+import asistente.dominio.excepcion.ReglaNegocioException;
+import asistente.dominio.modelo.Tramite;
+import asistente.dominio.modelo.UsuarioAdministrativo;
 
 import java.util.ArrayList;
 import java.util.List;

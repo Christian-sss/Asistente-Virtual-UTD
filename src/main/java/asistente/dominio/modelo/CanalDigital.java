@@ -1,4 +1,4 @@
-package asistente.modelo;
+package asistente.dominio.modelo;
 
 /**
  * Portal, mesa de partes virtual, correo o plataforma de una dependencia (RF-09, RF-14).

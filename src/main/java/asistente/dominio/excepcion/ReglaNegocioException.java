@@ -1,4 +1,4 @@
-package asistente.servicio;
+package asistente.dominio.excepcion;
 
 /**
  * Error esperado por incumplir una regla de negocio; su mensaje se muestra al usuario.

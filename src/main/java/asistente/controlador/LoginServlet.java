@@ -1,6 +1,6 @@
 package asistente.controlador;
 
-import asistente.modelo.UsuarioAdministrativo;
+import asistente.dominio.modelo.UsuarioAdministrativo;
 import asistente.servicio.ServicioAutenticacion;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;

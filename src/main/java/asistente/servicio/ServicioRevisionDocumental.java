@@ -5,9 +5,10 @@ import asistente.dao.EstadisticaDAO;
 import asistente.dao.ReglaRevisionDAO;
 import asistente.dao.RevisionDocumentoDAO;
 import asistente.dao.TramiteDAO;
-import asistente.modelo.ResultadoCriterio;
-import asistente.modelo.RevisionDocumento;
-import asistente.modelo.Tramite;
+import asistente.dominio.excepcion.ReglaNegocioException;
+import asistente.dominio.modelo.ResultadoCriterio;
+import asistente.dominio.modelo.RevisionDocumento;
+import asistente.dominio.modelo.Tramite;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;

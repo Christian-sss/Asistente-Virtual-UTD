@@ -1,11 +1,11 @@
 package asistente.dao;
 
-import asistente.modelo.ArticuloNormativo;
-import asistente.modelo.Categoria;
-import asistente.modelo.Paso;
-import asistente.modelo.PuntoAtencion;
-import asistente.modelo.Requisito;
-import asistente.modelo.Tramite;
+import asistente.dominio.modelo.ArticuloNormativo;
+import asistente.dominio.modelo.Categoria;
+import asistente.dominio.modelo.Paso;
+import asistente.dominio.modelo.PuntoAtencion;
+import asistente.dominio.modelo.Requisito;
+import asistente.dominio.modelo.Tramite;
 
 import java.sql.Connection;
 import java.sql.Date;

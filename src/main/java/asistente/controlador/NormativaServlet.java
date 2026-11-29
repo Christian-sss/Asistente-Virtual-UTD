@@ -1,6 +1,6 @@
 package asistente.controlador;
 
-import asistente.modelo.Normativa;
+import asistente.dominio.modelo.Normativa;
 import asistente.servicio.ServicioNormativa;
 import asistente.servicio.ServicioOrientacion;
 import jakarta.servlet.ServletException;

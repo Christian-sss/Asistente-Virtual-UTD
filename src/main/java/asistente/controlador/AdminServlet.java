@@ -1,6 +1,6 @@
 package asistente.controlador;
 
-import asistente.servicio.ReglaNegocioException;
+import asistente.dominio.excepcion.ReglaNegocioException;
 import asistente.servicio.ServicioAutenticacion;
 import asistente.servicio.ServicioContenidos;
 import asistente.servicio.ServicioLimpieza;

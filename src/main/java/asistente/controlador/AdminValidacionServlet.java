@@ -1,6 +1,6 @@
 package asistente.controlador;
 
-import asistente.servicio.ReglaNegocioException;
+import asistente.dominio.excepcion.ReglaNegocioException;
 import asistente.servicio.ServicioValidacion;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;

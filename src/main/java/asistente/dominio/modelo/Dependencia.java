@@ -1,4 +1,4 @@
-package asistente.modelo;
+package asistente.dominio.modelo;
 
 /**
  * Dependencia de la universidad con sus puntos de atención y canales digitales (RF-09, RF-14).

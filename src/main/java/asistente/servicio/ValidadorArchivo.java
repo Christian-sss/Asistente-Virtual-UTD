@@ -1,7 +1,8 @@
 package asistente.servicio;
 
 import asistente.config.Configuracion;
-import asistente.modelo.ResultadoCriterio;
+import asistente.dominio.excepcion.ReglaNegocioException;
+import asistente.dominio.modelo.ResultadoCriterio;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.tika.Tika;

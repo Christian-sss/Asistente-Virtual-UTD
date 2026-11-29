@@ -1,7 +1,7 @@
 package asistente.servicio;
 
 import asistente.dao.RevisionDocumentoDAO;
-import asistente.modelo.RevisionDocumento;
+import asistente.dominio.modelo.RevisionDocumento;
 
 import java.time.LocalDateTime;
 import java.util.List;

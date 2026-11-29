@@ -1,7 +1,7 @@
 package asistente.dao;
 
-import asistente.modelo.OpcionRespuesta;
-import asistente.modelo.PreguntaGuia;
+import asistente.dominio.modelo.OpcionRespuesta;
+import asistente.dominio.modelo.PreguntaGuia;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;

@@ -1,7 +1,7 @@
 package asistente.dao;
 
-import asistente.modelo.ResultadoCriterio;
-import asistente.modelo.RevisionDocumento;
+import asistente.dominio.modelo.ResultadoCriterio;
+import asistente.dominio.modelo.RevisionDocumento;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;

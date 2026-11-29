@@ -1,7 +1,7 @@
 package asistente.dao;
 
-import asistente.modelo.ArticuloNormativo;
-import asistente.modelo.Normativa;
+import asistente.dominio.modelo.ArticuloNormativo;
+import asistente.dominio.modelo.Normativa;
 
 import java.sql.Connection;
 import java.sql.Date;

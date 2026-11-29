@@ -2,11 +2,12 @@ package asistente.servicio;
 
 import asistente.dao.BitacoraDAO;
 import asistente.dao.UbicacionDAO;
-import asistente.modelo.CanalDigital;
-import asistente.modelo.Dependencia;
-import asistente.modelo.PuntoAtencion;
-import asistente.modelo.ReglaDerivacion;
-import asistente.modelo.UsuarioAdministrativo;
+import asistente.dominio.excepcion.ReglaNegocioException;
+import asistente.dominio.modelo.CanalDigital;
+import asistente.dominio.modelo.Dependencia;
+import asistente.dominio.modelo.PuntoAtencion;
+import asistente.dominio.modelo.ReglaDerivacion;
+import asistente.dominio.modelo.UsuarioAdministrativo;
 
 import java.math.BigDecimal;
 import java.util.List;
