@@ -1,5 +1,7 @@
-package asistente.servicio;
+package asistente.aplicacion.servicio;
 
+import asistente.aplicacion.puerto.salida.BitacoraRepositorio;
+import asistente.aplicacion.puerto.salida.UbicacionRepositorio;
 import asistente.dao.BitacoraDAO;
 import asistente.dao.UbicacionDAO;
 import asistente.dominio.excepcion.ReglaNegocioException;
@@ -21,8 +23,8 @@ public class ServicioUbicacion extends ServicioBase {
 
     public static final Set<String> TIPOS_CANAL = Set.of("PORTAL", "MESA_PARTES_VIRTUAL", "CORREO", "PLATAFORMA", "TELEFONO", "RED_SOCIAL");
 
-    private final UbicacionDAO dao = new UbicacionDAO();
-    private final BitacoraDAO bitacora = new BitacoraDAO();
+    private final UbicacionRepositorio dao = new UbicacionDAO();
+    private final BitacoraRepositorio bitacora = new BitacoraDAO();
 
     public List<Dependencia> dependencias() {
         return consultar(dao::listarDependencias);

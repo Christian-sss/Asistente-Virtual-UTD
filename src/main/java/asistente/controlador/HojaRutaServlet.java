@@ -1,8 +1,8 @@
 package asistente.controlador;
 
+import asistente.aplicacion.servicio.ServicioOrientacion;
 import asistente.dominio.modelo.Tramite;
 import asistente.servicio.GeneradorHojaRutaPdf;
-import asistente.servicio.ServicioOrientacion;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -17,7 +17,7 @@ import java.io.IOException;
 public class HojaRutaServlet extends ServletBase {
 
     private final ServicioOrientacion servicio = new ServicioOrientacion();
-    private final asistente.servicio.ServicioEstadistica estadistica = new asistente.servicio.ServicioEstadistica();
+    private final asistente.aplicacion.servicio.ServicioEstadistica estadistica = new asistente.aplicacion.servicio.ServicioEstadistica();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {

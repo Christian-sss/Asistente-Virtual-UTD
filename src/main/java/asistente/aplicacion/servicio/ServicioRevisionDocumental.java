@@ -1,5 +1,12 @@
-package asistente.servicio;
+package asistente.aplicacion.servicio;
 
+import asistente.aplicacion.puerto.salida.AlmacenamientoTemporalPuerto;
+import asistente.aplicacion.puerto.salida.EstadisticaRepositorio;
+import asistente.aplicacion.puerto.salida.ExtractorTextoPuerto;
+import asistente.aplicacion.puerto.salida.ReglaRevisionRepositorio;
+import asistente.aplicacion.puerto.salida.RevisionDocumentoRepositorio;
+import asistente.aplicacion.puerto.salida.TramiteRepositorio;
+import asistente.aplicacion.puerto.salida.ValidadorArchivoPuerto;
 import asistente.config.Configuracion;
 import asistente.dao.EstadisticaDAO;
 import asistente.dao.ReglaRevisionDAO;
@@ -9,6 +16,9 @@ import asistente.dominio.excepcion.ReglaNegocioException;
 import asistente.dominio.modelo.ResultadoCriterio;
 import asistente.dominio.modelo.RevisionDocumento;
 import asistente.dominio.modelo.Tramite;
+import asistente.servicio.AlmacenamientoTemporal;
+import asistente.servicio.ExtractorTexto;
+import asistente.servicio.ValidadorArchivo;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -20,14 +30,14 @@ import java.util.Set;
  */
 public class ServicioRevisionDocumental extends ServicioBase {
 
-    private final ValidadorArchivo validador = new ValidadorArchivo();
-    private final AlmacenamientoTemporal almacenamiento = new AlmacenamientoTemporal();
-    private final ExtractorTexto extractor = new ExtractorTexto();
+    private final ValidadorArchivoPuerto validador = new ValidadorArchivo();
+    private final AlmacenamientoTemporalPuerto almacenamiento = new AlmacenamientoTemporal();
+    private final ExtractorTextoPuerto extractor = new ExtractorTexto();
     private final EvaluadorReglas evaluador = new EvaluadorReglas();
-    private final ReglaRevisionDAO reglaDAO = new ReglaRevisionDAO();
-    private final RevisionDocumentoDAO revisionDAO = new RevisionDocumentoDAO();
-    private final TramiteDAO tramiteDAO = new TramiteDAO();
-    private final EstadisticaDAO estadisticaDAO = new EstadisticaDAO();
+    private final ReglaRevisionRepositorio reglaDAO = new ReglaRevisionDAO();
+    private final RevisionDocumentoRepositorio revisionDAO = new RevisionDocumentoDAO();
+    private final TramiteRepositorio tramiteDAO = new TramiteDAO();
+    private final EstadisticaRepositorio estadisticaDAO = new EstadisticaDAO();
 
     /** Valida, guarda, revisa y registra el documento; devuelve el id de la revisión. */
     public int revisar(int idTramite, Integer idRequisito, String nombreOriginal, byte[] contenido, String tokenSesion) {
@@ -38,14 +48,14 @@ public class ServicioRevisionDocumental extends ServicioBase {
         if (idRequisito != null && t.getRequisitos().stream().noneMatch(r -> r.getId() == idRequisito)) {
             throw new ReglaNegocioException("El requisito seleccionado no pertenece a este trámite.");
         }
-        ValidadorArchivo.Validacion v = validador.validar(nombreOriginal, contenido);
+        ValidadorArchivoPuerto.Validacion v = validador.validar(nombreOriginal, contenido);
         String uuid = almacenamiento.guardar(contenido);
         try {
-            ExtractorTexto.Extraccion ex = extractor.extraerConDetalle(contenido, v.tipoMime());
+            ExtractorTextoPuerto.Extraccion ex = extractor.extraerConDetalle(contenido, v.tipoMime());
             String texto = ex.texto();
             List<ResultadoCriterio> resultados = new ArrayList<>(v.criterios());
             boolean legible = texto.strip().length() >= EvaluadorReglas.TEXTO_MINIMO;
-            resultados.add(ValidadorArchivo.basico("Texto legible", legible ? "CUMPLE" : "NO_VERIFICABLE",
+            resultados.add(ValidadorArchivoPuerto.basico("Texto legible", legible ? "CUMPLE" : "NO_VERIFICABLE",
                     legible ? (ex.ocr() ? "Se reconoció el texto con OCR; verifique los datos marcados." : "Se extrajo el texto del documento.")
                             : Configuracion.ocrHabilitado()
                                 ? "No se pudo reconocer texto legible (imagen borrosa o escaneo de baja calidad)."

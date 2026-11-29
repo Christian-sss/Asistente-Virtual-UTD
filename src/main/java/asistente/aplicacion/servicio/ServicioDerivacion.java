@@ -1,5 +1,6 @@
-package asistente.servicio;
+package asistente.aplicacion.servicio;
 
+import asistente.aplicacion.puerto.salida.UbicacionRepositorio;
 import asistente.dao.UbicacionDAO;
 import asistente.dominio.modelo.Dependencia;
 import asistente.dominio.modelo.ReglaDerivacion;
@@ -14,7 +15,7 @@ import java.util.List;
  */
 public class ServicioDerivacion extends ServicioBase {
 
-    private final UbicacionDAO dao = new UbicacionDAO();
+    private final UbicacionRepositorio dao = new UbicacionDAO();
 
     /** Dependencia sugerida con la regla que coincidió y las palabras encontradas. */
     public record Derivacion(Dependencia dependencia, ReglaDerivacion regla, List<String> coincidencias, int puntaje) {

@@ -1,10 +1,10 @@
 package asistente.controlador;
 
+import asistente.aplicacion.servicio.ServicioOrientacion;
+import asistente.aplicacion.servicio.ServicioRevisionDocumental;
 import asistente.dominio.excepcion.ReglaNegocioException;
 import asistente.dominio.modelo.RevisionDocumento;
 import asistente.servicio.GeneradorHojaRutaPdf;
-import asistente.servicio.ServicioOrientacion;
-import asistente.servicio.ServicioRevisionDocumental;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.annotation.WebServlet;

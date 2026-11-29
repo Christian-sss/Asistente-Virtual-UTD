@@ -1,5 +1,6 @@
 package asistente.dao;
 
+import asistente.aplicacion.puerto.salida.ReglaRevisionRepositorio;
 import asistente.dominio.modelo.ReglaRevision;
 
 import java.sql.Connection;
@@ -12,7 +13,7 @@ import java.util.List;
 /**
  * Acceso a las reglas de revisión formal parametrizadas por trámite.
  */
-public class ReglaRevisionDAO {
+public class ReglaRevisionDAO implements ReglaRevisionRepositorio {
 
     public List<ReglaRevision> listarPorTramite(Connection cn, int idTramite, boolean soloActivas) throws SQLException {
         String sql = "SELECT * FROM regla_revision WHERE id_tramite = ? " + (soloActivas ? "AND activa " : "")

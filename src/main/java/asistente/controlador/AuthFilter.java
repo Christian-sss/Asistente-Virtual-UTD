@@ -1,7 +1,7 @@
 package asistente.controlador;
 
+import asistente.aplicacion.servicio.ServicioUsuarios;
 import asistente.dominio.modelo.UsuarioAdministrativo;
-import asistente.servicio.ServicioUsuarios;
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

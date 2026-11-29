@@ -1,5 +1,6 @@
 package asistente.dao;
 
+import asistente.aplicacion.puerto.salida.PreguntaGuiaRepositorio;
 import asistente.dominio.modelo.OpcionRespuesta;
 import asistente.dominio.modelo.PreguntaGuia;
 
@@ -15,7 +16,7 @@ import java.util.List;
 /**
  * Acceso al árbol de decisión de preguntas guiadas.
  */
-public class PreguntaGuiaDAO {
+public class PreguntaGuiaDAO implements PreguntaGuiaRepositorio {
 
     public PreguntaGuia buscarInicial(Connection cn) throws SQLException {
         try (PreparedStatement ps = cn.prepareStatement("SELECT * FROM pregunta_guia WHERE es_inicial ORDER BY id_pregunta LIMIT 1");

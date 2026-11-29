@@ -1,13 +1,13 @@
 package asistente.controlador;
 
+import asistente.aplicacion.servicio.ServicioEstadistica;
+import asistente.aplicacion.servicio.ServicioOrientacion;
+import asistente.aplicacion.servicio.ServicioUbicacion;
 import asistente.dominio.modelo.CanalDigital;
 import asistente.dominio.modelo.Dependencia;
 import asistente.dominio.modelo.Paso;
 import asistente.dominio.modelo.PuntoAtencion;
 import asistente.dominio.modelo.Tramite;
-import asistente.servicio.ServicioEstadistica;
-import asistente.servicio.ServicioOrientacion;
-import asistente.servicio.ServicioUbicacion;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;

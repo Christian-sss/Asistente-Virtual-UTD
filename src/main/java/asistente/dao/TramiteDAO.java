@@ -1,5 +1,6 @@
 package asistente.dao;
 
+import asistente.aplicacion.puerto.salida.TramiteRepositorio;
 import asistente.dominio.modelo.ArticuloNormativo;
 import asistente.dominio.modelo.Categoria;
 import asistente.dominio.modelo.Paso;
@@ -21,7 +22,7 @@ import java.util.List;
 /**
  * Acceso a trámites, categorías, pasos, requisitos y puntos de atención.
  */
-public class TramiteDAO {
+public class TramiteDAO implements TramiteRepositorio {
 
     private static final String SELECT_TRAMITE =
             "SELECT t.*, c.nombre AS categoria FROM tramite t JOIN categoria c USING (id_categoria) ";

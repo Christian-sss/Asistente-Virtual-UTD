@@ -1,5 +1,6 @@
 package asistente.dao;
 
+import asistente.aplicacion.puerto.salida.NormativaRepositorio;
 import asistente.dominio.modelo.ArticuloNormativo;
 import asistente.dominio.modelo.Normativa;
 
@@ -15,7 +16,7 @@ import java.util.List;
 /**
  * Acceso a normativas, artículos y requisitos que sustentan.
  */
-public class NormativaDAO {
+public class NormativaDAO implements NormativaRepositorio {
 
     /** Normativas que coinciden con el texto (en la norma, sus artículos o los trámites que sustenta). */
     public List<Normativa> buscar(Connection cn, String texto, Integer idTramite) throws SQLException {

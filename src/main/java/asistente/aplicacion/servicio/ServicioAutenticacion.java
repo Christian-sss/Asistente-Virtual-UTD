@@ -1,5 +1,7 @@
-package asistente.servicio;
+package asistente.aplicacion.servicio;
 
+import asistente.aplicacion.puerto.salida.BitacoraRepositorio;
+import asistente.aplicacion.puerto.salida.UsuarioAdministrativoRepositorio;
 import asistente.dao.BitacoraDAO;
 import asistente.dao.UsuarioAdministrativoDAO;
 import asistente.dominio.excepcion.ReglaNegocioException;
@@ -11,8 +13,8 @@ import org.mindrot.jbcrypt.BCrypt;
  */
 public class ServicioAutenticacion extends ServicioBase {
 
-    private final UsuarioAdministrativoDAO usuarioDAO = new UsuarioAdministrativoDAO();
-    private final BitacoraDAO bitacoraDAO = new BitacoraDAO();
+    private final UsuarioAdministrativoRepositorio usuarioDAO = new UsuarioAdministrativoDAO();
+    private final BitacoraRepositorio bitacoraDAO = new BitacoraDAO();
 
     /** Devuelve el usuario si las credenciales son válidas y está activo; si no, null. */
     public UsuarioAdministrativo autenticar(String usuario, String contrasena) {

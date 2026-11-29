@@ -1,5 +1,7 @@
-package asistente.servicio;
+package asistente.aplicacion.servicio;
 
+import asistente.aplicacion.puerto.salida.BitacoraRepositorio;
+import asistente.aplicacion.puerto.salida.UsuarioAdministrativoRepositorio;
 import asistente.dao.BitacoraDAO;
 import asistente.dao.UsuarioAdministrativoDAO;
 import asistente.dominio.excepcion.ReglaNegocioException;
@@ -17,8 +19,8 @@ public class ServicioUsuarios extends ServicioBase {
 
     public static final Set<String> ROLES = Set.of("ADMIN_CONTENIDOS", "PERSONAL_UTD");
 
-    private final UsuarioAdministrativoDAO dao = new UsuarioAdministrativoDAO();
-    private final BitacoraDAO bitacora = new BitacoraDAO();
+    private final UsuarioAdministrativoRepositorio dao = new UsuarioAdministrativoDAO();
+    private final BitacoraRepositorio bitacora = new BitacoraDAO();
 
     public List<UsuarioAdministrativo> listar() {
         return consultar(dao::listar);

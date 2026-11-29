@@ -1,5 +1,6 @@
 package asistente.servicio;
 
+import asistente.aplicacion.puerto.salida.ValidadorArchivoPuerto;
 import asistente.config.Configuracion;
 import asistente.dominio.excepcion.ReglaNegocioException;
 import asistente.dominio.modelo.ResultadoCriterio;
@@ -13,11 +14,13 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
+import static asistente.aplicacion.puerto.salida.ValidadorArchivoPuerto.basico;
+
 /**
  * Valida extensión, tipo MIME real (Apache Tika), tamaño, páginas (PDFBox) y antivirus (ClamAV).
  * Rechaza el archivo en el primer criterio que falle.
  */
-public class ValidadorArchivo {
+public class ValidadorArchivo implements ValidadorArchivoPuerto {
 
     public static final long TAMANO_MAXIMO = 10L * 1024 * 1024;
     public static final int PAGINAS_MAXIMAS = 20;
@@ -26,10 +29,6 @@ public class ValidadorArchivo {
 
     private final Tika tika = new Tika();
     private final ClamAvCliente antivirus = new ClamAvCliente();
-
-    /** Resultado de la validación: tipo MIME, páginas y criterios básicos aprobados. */
-    public record Validacion(String tipoMime, Integer paginas, List<ResultadoCriterio> criterios) {
-    }
 
     public Validacion validar(String nombre, byte[] contenido) {
         List<ResultadoCriterio> criterios = new ArrayList<>();
@@ -86,14 +85,5 @@ public class ValidadorArchivo {
             criterios.add(basico("Análisis antivirus (ClamAV)", "CUMPLE", "Sin amenazas detectadas."));
         }
         return new Validacion(mime, paginas, criterios);
-    }
-
-    static ResultadoCriterio basico(String criterio, String resultado, String detalle) {
-        ResultadoCriterio r = new ResultadoCriterio();
-        r.setCriterio(criterio);
-        r.setTipo("BASICO");
-        r.setResultado(resultado);
-        r.setDetalle(detalle);
-        return r;
     }
 }

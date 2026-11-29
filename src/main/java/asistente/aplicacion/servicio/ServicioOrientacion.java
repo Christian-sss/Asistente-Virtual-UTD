@@ -1,5 +1,8 @@
-package asistente.servicio;
+package asistente.aplicacion.servicio;
 
+import asistente.aplicacion.puerto.salida.NormativaRepositorio;
+import asistente.aplicacion.puerto.salida.PreguntaGuiaRepositorio;
+import asistente.aplicacion.puerto.salida.TramiteRepositorio;
 import asistente.dao.NormativaDAO;
 import asistente.dao.PreguntaGuiaDAO;
 import asistente.dao.TramiteDAO;
@@ -28,9 +31,9 @@ import java.util.Map;
  */
 public class ServicioOrientacion extends ServicioBase {
 
-    private final TramiteDAO tramiteDAO = new TramiteDAO();
-    private final PreguntaGuiaDAO preguntaDAO = new PreguntaGuiaDAO();
-    private final NormativaDAO normativaDAO = new NormativaDAO();
+    private final TramiteRepositorio tramiteDAO = new TramiteDAO();
+    private final PreguntaGuiaRepositorio preguntaDAO = new PreguntaGuiaDAO();
+    private final NormativaRepositorio normativaDAO = new NormativaDAO();
 
     /** Categorías con el número de trámites visibles al público. */
     public List<Categoria> listarCategorias() {

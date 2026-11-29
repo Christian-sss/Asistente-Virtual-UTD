@@ -1,9 +1,9 @@
 package asistente.controlador;
 
+import asistente.aplicacion.servicio.ServicioContenidos;
 import asistente.dominio.excepcion.ReglaNegocioException;
 import asistente.dominio.modelo.OpcionRespuesta;
 import asistente.dominio.modelo.UsuarioAdministrativo;
-import asistente.servicio.ServicioContenidos;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;

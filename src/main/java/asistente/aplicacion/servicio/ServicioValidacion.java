@@ -1,5 +1,7 @@
-package asistente.servicio;
+package asistente.aplicacion.servicio;
 
+import asistente.aplicacion.puerto.salida.BitacoraRepositorio;
+import asistente.aplicacion.puerto.salida.TramiteRepositorio;
 import asistente.dao.BitacoraDAO;
 import asistente.dao.TramiteDAO;
 import asistente.dominio.excepcion.ReglaNegocioException;
@@ -16,8 +18,8 @@ import java.util.List;
  */
 public class ServicioValidacion extends ServicioBase {
 
-    private final TramiteDAO tramiteDAO = new TramiteDAO();
-    private final BitacoraDAO bitacora = new BitacoraDAO();
+    private final TramiteRepositorio tramiteDAO = new TramiteDAO();
+    private final BitacoraRepositorio bitacora = new BitacoraDAO();
     private final ServicioOrientacion orientacion = new ServicioOrientacion();
 
     public List<Tramite> pendientes() {

@@ -1,8 +1,8 @@
 package asistente.controlador;
 
+import asistente.aplicacion.servicio.ServicioNormativa;
+import asistente.aplicacion.servicio.ServicioOrientacion;
 import asistente.dominio.modelo.Normativa;
-import asistente.servicio.ServicioNormativa;
-import asistente.servicio.ServicioOrientacion;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -18,7 +18,7 @@ public class NormativaServlet extends ServletBase {
 
     private final ServicioNormativa servicio = new ServicioNormativa();
     private final ServicioOrientacion orientacion = new ServicioOrientacion();
-    private final asistente.servicio.ServicioEstadistica estadistica = new asistente.servicio.ServicioEstadistica();
+    private final asistente.aplicacion.servicio.ServicioEstadistica estadistica = new asistente.aplicacion.servicio.ServicioEstadistica();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {

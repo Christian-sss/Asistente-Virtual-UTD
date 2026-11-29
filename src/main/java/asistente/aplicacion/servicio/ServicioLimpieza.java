@@ -1,7 +1,10 @@
-package asistente.servicio;
+package asistente.aplicacion.servicio;
 
+import asistente.aplicacion.puerto.salida.AlmacenamientoTemporalPuerto;
+import asistente.aplicacion.puerto.salida.RevisionDocumentoRepositorio;
 import asistente.dao.RevisionDocumentoDAO;
 import asistente.dominio.modelo.RevisionDocumento;
+import asistente.servicio.AlmacenamientoTemporal;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -11,8 +14,8 @@ import java.util.List;
  */
 public class ServicioLimpieza extends ServicioBase {
 
-    private final RevisionDocumentoDAO revisionDAO = new RevisionDocumentoDAO();
-    private final AlmacenamientoTemporal almacenamiento = new AlmacenamientoTemporal();
+    private final RevisionDocumentoRepositorio revisionDAO = new RevisionDocumentoDAO();
+    private final AlmacenamientoTemporalPuerto almacenamiento = new AlmacenamientoTemporal();
 
     /** Elimina archivos y revisiones con fecha de expiración vencida; devuelve la cantidad eliminada. */
     public int eliminarVencidos(String origen) {

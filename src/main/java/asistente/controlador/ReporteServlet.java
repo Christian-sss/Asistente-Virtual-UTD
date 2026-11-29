@@ -1,8 +1,8 @@
 package asistente.controlador;
 
-import asistente.dao.EstadisticaDAO.Reporte;
+import asistente.aplicacion.puerto.salida.EstadisticaRepositorio.Reporte;
+import asistente.aplicacion.servicio.ServicioEstadistica;
 import asistente.dominio.excepcion.ReglaNegocioException;
-import asistente.servicio.ServicioEstadistica;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;

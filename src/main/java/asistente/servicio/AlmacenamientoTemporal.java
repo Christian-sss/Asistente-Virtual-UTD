@@ -1,5 +1,6 @@
 package asistente.servicio;
 
+import asistente.aplicacion.puerto.salida.AlmacenamientoTemporalPuerto;
 import asistente.config.Configuracion;
 
 import java.io.IOException;
@@ -10,7 +11,7 @@ import java.util.UUID;
 /**
  * Guarda los documentos fuera del directorio público, con nombre UUID, hasta su eliminación.
  */
-public class AlmacenamientoTemporal {
+public class AlmacenamientoTemporal implements AlmacenamientoTemporalPuerto {
 
     public String guardar(byte[] contenido) {
         try {

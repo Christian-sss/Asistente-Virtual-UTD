@@ -1,4 +1,4 @@
-package asistente.servicio;
+package asistente.aplicacion.servicio;
 
 import asistente.config.ConexionBD;
 import asistente.dominio.excepcion.ReglaNegocioException;

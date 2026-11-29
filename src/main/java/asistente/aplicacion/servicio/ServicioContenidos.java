@@ -1,5 +1,10 @@
-package asistente.servicio;
+package asistente.aplicacion.servicio;
 
+import asistente.aplicacion.puerto.salida.BitacoraRepositorio;
+import asistente.aplicacion.puerto.salida.NormativaRepositorio;
+import asistente.aplicacion.puerto.salida.PreguntaGuiaRepositorio;
+import asistente.aplicacion.puerto.salida.ReglaRevisionRepositorio;
+import asistente.aplicacion.puerto.salida.TramiteRepositorio;
 import asistente.dao.BitacoraDAO;
 import asistente.dao.NormativaDAO;
 import asistente.dao.PreguntaGuiaDAO;
@@ -31,11 +36,11 @@ import java.util.regex.PatternSyntaxException;
  */
 public class ServicioContenidos extends ServicioBase {
 
-    private final TramiteDAO tramiteDAO = new TramiteDAO();
-    private final PreguntaGuiaDAO preguntaDAO = new PreguntaGuiaDAO();
-    private final NormativaDAO normativaDAO = new NormativaDAO();
-    private final ReglaRevisionDAO reglaDAO = new ReglaRevisionDAO();
-    private final BitacoraDAO bitacora = new BitacoraDAO();
+    private final TramiteRepositorio tramiteDAO = new TramiteDAO();
+    private final PreguntaGuiaRepositorio preguntaDAO = new PreguntaGuiaDAO();
+    private final NormativaRepositorio normativaDAO = new NormativaDAO();
+    private final ReglaRevisionRepositorio reglaDAO = new ReglaRevisionDAO();
+    private final BitacoraRepositorio bitacora = new BitacoraDAO();
 
     // ------------------------------------------------------------------ consultas
     public List<Tramite> listarTramites() {

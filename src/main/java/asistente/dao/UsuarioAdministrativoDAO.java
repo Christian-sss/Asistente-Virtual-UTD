@@ -1,5 +1,6 @@
 package asistente.dao;
 
+import asistente.aplicacion.puerto.salida.UsuarioAdministrativoRepositorio;
 import asistente.dominio.modelo.UsuarioAdministrativo;
 
 import java.sql.Connection;
@@ -13,7 +14,7 @@ import java.util.List;
 /**
  * Acceso a los usuarios del panel de administración.
  */
-public class UsuarioAdministrativoDAO {
+public class UsuarioAdministrativoDAO implements UsuarioAdministrativoRepositorio {
 
     public UsuarioAdministrativo buscarPorUsuario(Connection cn, String usuario) throws SQLException {
         String sql = "SELECT u.*, r.nombre AS rol FROM usuario_administrativo u JOIN rol r USING (id_rol) WHERE u.usuario = ?";

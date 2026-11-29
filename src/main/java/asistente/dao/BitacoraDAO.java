@@ -1,5 +1,6 @@
 package asistente.dao;
 
+import asistente.aplicacion.puerto.salida.BitacoraRepositorio;
 import asistente.dominio.modelo.BitacoraCambio;
 
 import java.sql.Connection;
@@ -13,7 +14,7 @@ import java.util.List;
 /**
  * Acceso a la bitácora de cambios administrativos.
  */
-public class BitacoraDAO {
+public class BitacoraDAO implements BitacoraRepositorio {
 
     /** Se invoca con la misma conexión (transacción) que realiza el cambio. */
     public void insertar(Connection cn, Integer idUsuario, String entidad, String accion,

@@ -1,5 +1,6 @@
-package asistente.servicio;
+package asistente.aplicacion.servicio;
 
+import asistente.aplicacion.puerto.salida.NormativaRepositorio;
 import asistente.dao.NormativaDAO;
 import asistente.dominio.modelo.Normativa;
 
@@ -11,7 +12,7 @@ import java.util.List;
  */
 public class ServicioNormativa extends ServicioBase {
 
-    private final NormativaDAO dao = new NormativaDAO();
+    private final NormativaRepositorio dao = new NormativaDAO();
 
     public List<Normativa> buscar(String texto, Integer idTramite) {
         return buscar(texto, idTramite, null);

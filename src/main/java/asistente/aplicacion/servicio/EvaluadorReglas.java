@@ -1,4 +1,4 @@
-package asistente.servicio;
+package asistente.aplicacion.servicio;
 
 import asistente.dominio.modelo.ReglaRevision;
 import asistente.dominio.modelo.ResultadoCriterio;

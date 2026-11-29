@@ -1,12 +1,12 @@
 package asistente.controlador;
 
+import asistente.aplicacion.servicio.ServicioContenidos;
 import asistente.dominio.excepcion.ReglaNegocioException;
 import asistente.dominio.modelo.Paso;
 import asistente.dominio.modelo.ReglaRevision;
 import asistente.dominio.modelo.Requisito;
 import asistente.dominio.modelo.Tramite;
 import asistente.dominio.modelo.UsuarioAdministrativo;
-import asistente.servicio.ServicioContenidos;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;

@@ -1,5 +1,6 @@
 package asistente.dao;
 
+import asistente.aplicacion.puerto.salida.EstadisticaRepositorio;
 import asistente.dominio.modelo.ResultadoCriterio;
 import asistente.dominio.modelo.Retroalimentacion;
 
@@ -18,11 +19,7 @@ import java.util.List;
  * Registro anónimo de consultas y observaciones, retroalimentación y reportes por periodo
  * (RF-11, RF-16, RN-14). No se guarda ningún dato personal ni el texto de los documentos.
  */
-public class EstadisticaDAO {
-
-    /** Resultado tabular de un reporte: se muestra en pantalla y se exporta a CSV. */
-    public record Reporte(String titulo, List<String> columnas, List<List<String>> filas) {
-    }
+public class EstadisticaDAO implements EstadisticaRepositorio {
 
     // ------------------------------------------------------------------ registro
     public void registrarConsulta(Connection cn, String tipo, Integer idTramite, Integer idDependencia) throws SQLException {

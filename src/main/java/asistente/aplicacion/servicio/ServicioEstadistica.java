@@ -1,7 +1,9 @@
-package asistente.servicio;
+package asistente.aplicacion.servicio;
 
+import asistente.aplicacion.puerto.salida.BitacoraRepositorio;
+import asistente.aplicacion.puerto.salida.EstadisticaRepositorio.Reporte;
+import asistente.aplicacion.puerto.salida.EstadisticaRepositorio;
 import asistente.dao.BitacoraDAO;
-import asistente.dao.EstadisticaDAO.Reporte;
 import asistente.dao.EstadisticaDAO;
 import asistente.dominio.excepcion.ReglaNegocioException;
 import asistente.dominio.modelo.Retroalimentacion;
@@ -23,8 +25,8 @@ public class ServicioEstadistica extends ServicioBase {
     public static final Set<String> TIPOS_RETRO = Set.of("REQUISITO", "PAGO", "PLAZO", "UBICACION", "NORMATIVA", "OTRO");
     public static final Set<String> REPORTES = Set.of("consultas", "servicios", "observaciones", "retroalimentacion", "bitacora");
 
-    private final EstadisticaDAO dao = new EstadisticaDAO();
-    private final BitacoraDAO bitacora = new BitacoraDAO();
+    private final EstadisticaRepositorio dao = new EstadisticaDAO();
+    private final BitacoraRepositorio bitacora = new BitacoraDAO();
 
     /** Registra una consulta anónima. Nunca interrumpe la atención al usuario si falla. */
     public void registrar(String tipo, Integer idTramite, Integer idDependencia) {

@@ -1,5 +1,7 @@
 package asistente.servicio;
 
+import asistente.aplicacion.puerto.salida.ExtractorTextoPuerto;
+import asistente.aplicacion.servicio.EvaluadorReglas;
 import asistente.config.Configuracion;
 import net.sourceforge.tess4j.Tesseract;
 import org.apache.pdfbox.Loader;
@@ -21,14 +23,10 @@ import java.util.logging.Logger;
  * reconoce su texto; si no lo está o Tesseract no está instalado, los criterios de texto quedan
  * «No verificable» (RN-07).
  */
-public class ExtractorTexto {
+public class ExtractorTexto implements ExtractorTextoPuerto {
 
     private static final Logger LOG = Logger.getLogger(ExtractorTexto.class.getName());
     private static final int DPI_OCR = 200;
-
-    /** Texto extraído y si se obtuvo mediante OCR. */
-    public record Extraccion(String texto, boolean ocr) {
-    }
 
     public String extraer(byte[] contenido, String tipoMime) {
         return extraerConDetalle(contenido, tipoMime).texto();

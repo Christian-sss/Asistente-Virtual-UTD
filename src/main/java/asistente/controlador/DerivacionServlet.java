@@ -1,9 +1,9 @@
 package asistente.controlador;
 
+import asistente.aplicacion.servicio.ServicioDerivacion;
+import asistente.aplicacion.servicio.ServicioEstadistica;
+import asistente.aplicacion.servicio.ServicioOrientacion;
 import asistente.dominio.excepcion.ReglaNegocioException;
-import asistente.servicio.ServicioDerivacion;
-import asistente.servicio.ServicioEstadistica;
-import asistente.servicio.ServicioOrientacion;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;

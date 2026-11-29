@@ -1,5 +1,6 @@
 package asistente.dao;
 
+import asistente.aplicacion.puerto.salida.UbicacionRepositorio;
 import asistente.dominio.modelo.CanalDigital;
 import asistente.dominio.modelo.Dependencia;
 import asistente.dominio.modelo.PuntoAtencion;
@@ -19,7 +20,7 @@ import java.util.Map;
 /**
  * Acceso a dependencias, puntos de atención, canales digitales y reglas de derivación (RF-09, RF-10, RF-14).
  */
-public class UbicacionDAO {
+public class UbicacionDAO implements UbicacionRepositorio {
 
     private final TramiteDAO tramiteDAO = new TramiteDAO();
 

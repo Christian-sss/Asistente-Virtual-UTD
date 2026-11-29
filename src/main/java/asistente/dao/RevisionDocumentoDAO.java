@@ -1,5 +1,6 @@
 package asistente.dao;
 
+import asistente.aplicacion.puerto.salida.RevisionDocumentoRepositorio;
 import asistente.dominio.modelo.ResultadoCriterio;
 import asistente.dominio.modelo.RevisionDocumento;
 
@@ -17,7 +18,7 @@ import java.util.List;
 /**
  * Acceso a las revisiones preliminares temporales y sus resultados por criterio.
  */
-public class RevisionDocumentoDAO {
+public class RevisionDocumentoDAO implements RevisionDocumentoRepositorio {
 
     public int registrar(Connection cn, RevisionDocumento r) throws SQLException {
         String sql = "INSERT INTO revision_documento (id_tramite, token_sesion, nombre_original, nombre_archivo_uuid, tipo_mime, "

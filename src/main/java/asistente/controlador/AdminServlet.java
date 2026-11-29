@@ -1,9 +1,9 @@
 package asistente.controlador;
 
+import asistente.aplicacion.servicio.ServicioAutenticacion;
+import asistente.aplicacion.servicio.ServicioContenidos;
+import asistente.aplicacion.servicio.ServicioLimpieza;
 import asistente.dominio.excepcion.ReglaNegocioException;
-import asistente.servicio.ServicioAutenticacion;
-import asistente.servicio.ServicioContenidos;
-import asistente.servicio.ServicioLimpieza;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -35,7 +35,7 @@ public class AdminServlet extends ServletBase {
                 req.setAttribute("temporales", limpieza.documentosTemporales());
                 req.setAttribute("ultimaLimpieza", limpieza.ultimaEjecucion());
                 req.setAttribute("bitacora", contenidos.bitacora(8));
-                req.setAttribute("retroPendiente", new asistente.servicio.ServicioEstadistica().retroalimentacionPendiente());
+                req.setAttribute("retroPendiente", new asistente.aplicacion.servicio.ServicioEstadistica().retroalimentacionPendiente());
                 vista(req, resp, "admin/panel");
             }
         }
