@@ -5,8 +5,8 @@ import jakarta.servlet.ServletContext;
 import java.nio.file.Path;
 
 /**
- * Parámetros del sistema. Se leen de META-INF/context.xml (o de la configuración
- * de Tomcat), de modo que la conexión y la ruta temporal no quedan en el código.
+ * Parámetros del sistema. Se leen de application.properties (server.servlet.context-parameters.*),
+ * de modo que la conexión y la ruta temporal no quedan en el código.
  */
 public final class Configuracion {
 
