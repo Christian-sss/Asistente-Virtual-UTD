@@ -1,9 +1,9 @@
 package asistente.aplicacion.servicio;
 
 import asistente.aplicacion.puerto.salida.UbicacionRepositorio;
-import asistente.dao.UbicacionDAO;
 import asistente.dominio.modelo.Dependencia;
 import asistente.dominio.modelo.ReglaDerivacion;
+import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -13,9 +13,15 @@ import java.util.List;
  * Derivación a la dependencia competente según las reglas de palabras clave (RF-10, RN-13). Solo
  * orienta: no consulta el sistema institucional ni asigna números de expediente (RN-16).
  */
+@Service
 public class ServicioDerivacion extends ServicioBase {
 
-    private final UbicacionRepositorio dao = new UbicacionDAO();
+    private final UbicacionRepositorio dao;
+
+    /** Spring crea este servicio y le entrega sus dependencias (inyección por constructor). */
+    public ServicioDerivacion(UbicacionRepositorio dao) {
+        this.dao = dao;
+    }
 
     /** Dependencia sugerida con la regla que coincidió y las palabras encontradas. */
     public record Derivacion(Dependencia dependencia, ReglaDerivacion regla, List<String> coincidencias, int puntaje) {

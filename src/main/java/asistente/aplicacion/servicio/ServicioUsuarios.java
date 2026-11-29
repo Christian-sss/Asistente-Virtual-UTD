@@ -2,11 +2,10 @@ package asistente.aplicacion.servicio;
 
 import asistente.aplicacion.puerto.salida.BitacoraRepositorio;
 import asistente.aplicacion.puerto.salida.UsuarioAdministrativoRepositorio;
-import asistente.dao.BitacoraDAO;
-import asistente.dao.UsuarioAdministrativoDAO;
 import asistente.dominio.excepcion.ReglaNegocioException;
 import asistente.dominio.modelo.UsuarioAdministrativo;
 import org.mindrot.jbcrypt.BCrypt;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Set;
@@ -15,12 +14,19 @@ import java.util.Set;
  * Gestión de usuarios administrativos y roles (RF-02). Los usuarios no se eliminan: se desactivan
  * para conservar la trazabilidad de la bitácora (RN-15). Cada cambio queda registrado.
  */
+@Service
 public class ServicioUsuarios extends ServicioBase {
 
     public static final Set<String> ROLES = Set.of("ADMIN_CONTENIDOS", "PERSONAL_UTD");
 
-    private final UsuarioAdministrativoRepositorio dao = new UsuarioAdministrativoDAO();
-    private final BitacoraRepositorio bitacora = new BitacoraDAO();
+    private final UsuarioAdministrativoRepositorio dao;
+    private final BitacoraRepositorio bitacora;
+
+    /** Spring crea este servicio y le entrega sus dependencias (inyección por constructor). */
+    public ServicioUsuarios(UsuarioAdministrativoRepositorio dao, BitacoraRepositorio bitacora) {
+        this.dao = dao;
+        this.bitacora = bitacora;
+    }
 
     public List<UsuarioAdministrativo> listar() {
         return consultar(dao::listar);

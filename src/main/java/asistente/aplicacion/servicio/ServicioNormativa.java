@@ -1,8 +1,8 @@
 package asistente.aplicacion.servicio;
 
 import asistente.aplicacion.puerto.salida.NormativaRepositorio;
-import asistente.dao.NormativaDAO;
 import asistente.dominio.modelo.Normativa;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 
@@ -10,9 +10,15 @@ import java.util.List;
  * Consulta de normativa y sustento normativo de los requisitos (RF-08): por palabra clave,
  * trámite y tipo de documento normativo.
  */
+@Service
 public class ServicioNormativa extends ServicioBase {
 
-    private final NormativaRepositorio dao = new NormativaDAO();
+    private final NormativaRepositorio dao;
+
+    /** Spring crea este servicio y le entrega sus dependencias (inyección por constructor). */
+    public ServicioNormativa(NormativaRepositorio dao) {
+        this.dao = dao;
+    }
 
     public List<Normativa> buscar(String texto, Integer idTramite) {
         return buscar(texto, idTramite, null);

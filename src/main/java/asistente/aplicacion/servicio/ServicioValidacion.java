@@ -2,11 +2,10 @@ package asistente.aplicacion.servicio;
 
 import asistente.aplicacion.puerto.salida.BitacoraRepositorio;
 import asistente.aplicacion.puerto.salida.TramiteRepositorio;
-import asistente.dao.BitacoraDAO;
-import asistente.dao.TramiteDAO;
 import asistente.dominio.excepcion.ReglaNegocioException;
 import asistente.dominio.modelo.Tramite;
 import asistente.dominio.modelo.UsuarioAdministrativo;
+import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,11 +15,21 @@ import java.util.List;
  * queda PENDIENTE; el personal lo aprueba (se publica) o lo devuelve con observaciones. Solo se
  * publica si cumple RN-10: al menos un paso y requisitos obligatorios con sustento en norma vigente.
  */
+@Service
 public class ServicioValidacion extends ServicioBase {
 
-    private final TramiteRepositorio tramiteDAO = new TramiteDAO();
-    private final BitacoraRepositorio bitacora = new BitacoraDAO();
-    private final ServicioOrientacion orientacion = new ServicioOrientacion();
+    private final TramiteRepositorio tramiteDAO;
+    private final BitacoraRepositorio bitacora;
+    private final ServicioOrientacion orientacion;
+
+    /** Spring crea este servicio y le entrega sus dependencias (inyección por constructor). */
+    public ServicioValidacion(TramiteRepositorio tramiteDAO,
+                              BitacoraRepositorio bitacora,
+                              ServicioOrientacion orientacion) {
+        this.tramiteDAO = tramiteDAO;
+        this.bitacora = bitacora;
+        this.orientacion = orientacion;
+    }
 
     public List<Tramite> pendientes() {
         return consultar(cn -> tramiteDAO.listarPorEstado(cn, "PENDIENTE"));

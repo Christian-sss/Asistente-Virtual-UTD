@@ -3,11 +3,10 @@ package asistente.aplicacion.servicio;
 import asistente.aplicacion.puerto.salida.BitacoraRepositorio;
 import asistente.aplicacion.puerto.salida.EstadisticaRepositorio.Reporte;
 import asistente.aplicacion.puerto.salida.EstadisticaRepositorio;
-import asistente.dao.BitacoraDAO;
-import asistente.dao.EstadisticaDAO;
 import asistente.dominio.excepcion.ReglaNegocioException;
 import asistente.dominio.modelo.Retroalimentacion;
 import asistente.dominio.modelo.UsuarioAdministrativo;
+import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -19,14 +18,21 @@ import java.util.logging.Logger;
  * Registro anónimo de consultas (RN-14), retroalimentación de los usuarios (RF-11) y reportes
  * estadísticos por periodo con exportación a CSV (RF-16).
  */
+@Service
 public class ServicioEstadistica extends ServicioBase {
 
     private static final Logger LOG = Logger.getLogger(ServicioEstadistica.class.getName());
     public static final Set<String> TIPOS_RETRO = Set.of("REQUISITO", "PAGO", "PLAZO", "UBICACION", "NORMATIVA", "OTRO");
     public static final Set<String> REPORTES = Set.of("consultas", "servicios", "observaciones", "retroalimentacion", "bitacora");
 
-    private final EstadisticaRepositorio dao = new EstadisticaDAO();
-    private final BitacoraRepositorio bitacora = new BitacoraDAO();
+    private final EstadisticaRepositorio dao;
+    private final BitacoraRepositorio bitacora;
+
+    /** Spring crea este servicio y le entrega sus dependencias (inyección por constructor). */
+    public ServicioEstadistica(EstadisticaRepositorio dao, BitacoraRepositorio bitacora) {
+        this.dao = dao;
+        this.bitacora = bitacora;
+    }
 
     /** Registra una consulta anónima. Nunca interrumpe la atención al usuario si falla. */
     public void registrar(String tipo, Integer idTramite, Integer idDependencia) {

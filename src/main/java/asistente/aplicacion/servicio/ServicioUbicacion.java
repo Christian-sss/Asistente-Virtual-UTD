@@ -2,14 +2,13 @@ package asistente.aplicacion.servicio;
 
 import asistente.aplicacion.puerto.salida.BitacoraRepositorio;
 import asistente.aplicacion.puerto.salida.UbicacionRepositorio;
-import asistente.dao.BitacoraDAO;
-import asistente.dao.UbicacionDAO;
 import asistente.dominio.excepcion.ReglaNegocioException;
 import asistente.dominio.modelo.CanalDigital;
 import asistente.dominio.modelo.Dependencia;
 import asistente.dominio.modelo.PuntoAtencion;
 import asistente.dominio.modelo.ReglaDerivacion;
 import asistente.dominio.modelo.UsuarioAdministrativo;
+import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -19,12 +18,19 @@ import java.util.Set;
  * Consulta de puntos de atención y canales digitales (RF-09) y su mantenimiento junto con las
  * reglas de derivación (RF-14). Cada registro guarda su fecha de última verificación (RN-12).
  */
+@Service
 public class ServicioUbicacion extends ServicioBase {
 
     public static final Set<String> TIPOS_CANAL = Set.of("PORTAL", "MESA_PARTES_VIRTUAL", "CORREO", "PLATAFORMA", "TELEFONO", "RED_SOCIAL");
 
-    private final UbicacionRepositorio dao = new UbicacionDAO();
-    private final BitacoraRepositorio bitacora = new BitacoraDAO();
+    private final UbicacionRepositorio dao;
+    private final BitacoraRepositorio bitacora;
+
+    /** Spring crea este servicio y le entrega sus dependencias (inyección por constructor). */
+    public ServicioUbicacion(UbicacionRepositorio dao, BitacoraRepositorio bitacora) {
+        this.dao = dao;
+        this.bitacora = bitacora;
+    }
 
     public List<Dependencia> dependencias() {
         return consultar(dao::listarDependencias);

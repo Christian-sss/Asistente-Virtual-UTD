@@ -2,19 +2,25 @@ package asistente.aplicacion.servicio;
 
 import asistente.aplicacion.puerto.salida.BitacoraRepositorio;
 import asistente.aplicacion.puerto.salida.UsuarioAdministrativoRepositorio;
-import asistente.dao.BitacoraDAO;
-import asistente.dao.UsuarioAdministrativoDAO;
 import asistente.dominio.excepcion.ReglaNegocioException;
 import asistente.dominio.modelo.UsuarioAdministrativo;
 import org.mindrot.jbcrypt.BCrypt;
+import org.springframework.stereotype.Service;
 
 /**
  * Autenticación del usuario administrativo con BCrypt y registro del acceso (RF-01).
  */
+@Service
 public class ServicioAutenticacion extends ServicioBase {
 
-    private final UsuarioAdministrativoRepositorio usuarioDAO = new UsuarioAdministrativoDAO();
-    private final BitacoraRepositorio bitacoraDAO = new BitacoraDAO();
+    private final UsuarioAdministrativoRepositorio usuarioDAO;
+    private final BitacoraRepositorio bitacoraDAO;
+
+    /** Spring crea este servicio y le entrega sus dependencias (inyección por constructor). */
+    public ServicioAutenticacion(UsuarioAdministrativoRepositorio usuarioDAO, BitacoraRepositorio bitacoraDAO) {
+        this.usuarioDAO = usuarioDAO;
+        this.bitacoraDAO = bitacoraDAO;
+    }
 
     /** Devuelve el usuario si las credenciales son válidas y está activo; si no, null. */
     public UsuarioAdministrativo autenticar(String usuario, String contrasena) {

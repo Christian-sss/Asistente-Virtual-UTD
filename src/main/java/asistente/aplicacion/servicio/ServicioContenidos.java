@@ -5,11 +5,6 @@ import asistente.aplicacion.puerto.salida.NormativaRepositorio;
 import asistente.aplicacion.puerto.salida.PreguntaGuiaRepositorio;
 import asistente.aplicacion.puerto.salida.ReglaRevisionRepositorio;
 import asistente.aplicacion.puerto.salida.TramiteRepositorio;
-import asistente.dao.BitacoraDAO;
-import asistente.dao.NormativaDAO;
-import asistente.dao.PreguntaGuiaDAO;
-import asistente.dao.ReglaRevisionDAO;
-import asistente.dao.TramiteDAO;
 import asistente.dominio.excepcion.ReglaNegocioException;
 import asistente.dominio.modelo.ArticuloNormativo;
 import asistente.dominio.modelo.BitacoraCambio;
@@ -23,6 +18,7 @@ import asistente.dominio.modelo.ReglaRevision;
 import asistente.dominio.modelo.Requisito;
 import asistente.dominio.modelo.Tramite;
 import asistente.dominio.modelo.UsuarioAdministrativo;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.regex.Pattern;
@@ -34,13 +30,27 @@ import java.util.regex.PatternSyntaxException;
  * Toda modificación de un trámite queda PENDIENTE de validación por el personal de la UTD (RF-15, RN-11):
  * mientras tanto el público sigue viendo la última versión publicada.
  */
+@Service
 public class ServicioContenidos extends ServicioBase {
 
-    private final TramiteRepositorio tramiteDAO = new TramiteDAO();
-    private final PreguntaGuiaRepositorio preguntaDAO = new PreguntaGuiaDAO();
-    private final NormativaRepositorio normativaDAO = new NormativaDAO();
-    private final ReglaRevisionRepositorio reglaDAO = new ReglaRevisionDAO();
-    private final BitacoraRepositorio bitacora = new BitacoraDAO();
+    private final TramiteRepositorio tramiteDAO;
+    private final PreguntaGuiaRepositorio preguntaDAO;
+    private final NormativaRepositorio normativaDAO;
+    private final ReglaRevisionRepositorio reglaDAO;
+    private final BitacoraRepositorio bitacora;
+
+    /** Spring crea este servicio y le entrega sus dependencias (inyección por constructor). */
+    public ServicioContenidos(TramiteRepositorio tramiteDAO,
+                              PreguntaGuiaRepositorio preguntaDAO,
+                              NormativaRepositorio normativaDAO,
+                              ReglaRevisionRepositorio reglaDAO,
+                              BitacoraRepositorio bitacora) {
+        this.tramiteDAO = tramiteDAO;
+        this.preguntaDAO = preguntaDAO;
+        this.normativaDAO = normativaDAO;
+        this.reglaDAO = reglaDAO;
+        this.bitacora = bitacora;
+    }
 
     // ------------------------------------------------------------------ consultas
     public List<Tramite> listarTramites() {

@@ -3,9 +3,6 @@ package asistente.aplicacion.servicio;
 import asistente.aplicacion.puerto.salida.NormativaRepositorio;
 import asistente.aplicacion.puerto.salida.PreguntaGuiaRepositorio;
 import asistente.aplicacion.puerto.salida.TramiteRepositorio;
-import asistente.dao.NormativaDAO;
-import asistente.dao.PreguntaGuiaDAO;
-import asistente.dao.TramiteDAO;
 import asistente.dominio.excepcion.ReglaNegocioException;
 import asistente.dominio.modelo.ArticuloNormativo;
 import asistente.dominio.modelo.Categoria;
@@ -15,6 +12,7 @@ import asistente.dominio.modelo.PreguntaGuia;
 import asistente.dominio.modelo.PuntoAtencion;
 import asistente.dominio.modelo.Requisito;
 import asistente.dominio.modelo.Tramite;
+import org.springframework.stereotype.Service;
 
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -29,11 +27,21 @@ import java.util.Map;
 /**
  * Catálogo de trámites (RF-03), orientación con preguntas guiadas (RF-04) y hoja de ruta (RF-05).
  */
+@Service
 public class ServicioOrientacion extends ServicioBase {
 
-    private final TramiteRepositorio tramiteDAO = new TramiteDAO();
-    private final PreguntaGuiaRepositorio preguntaDAO = new PreguntaGuiaDAO();
-    private final NormativaRepositorio normativaDAO = new NormativaDAO();
+    private final TramiteRepositorio tramiteDAO;
+    private final PreguntaGuiaRepositorio preguntaDAO;
+    private final NormativaRepositorio normativaDAO;
+
+    /** Spring crea este servicio y le entrega sus dependencias (inyección por constructor). */
+    public ServicioOrientacion(TramiteRepositorio tramiteDAO,
+                               PreguntaGuiaRepositorio preguntaDAO,
+                               NormativaRepositorio normativaDAO) {
+        this.tramiteDAO = tramiteDAO;
+        this.preguntaDAO = preguntaDAO;
+        this.normativaDAO = normativaDAO;
+    }
 
     /** Categorías con el número de trámites visibles al público. */
     public List<Categoria> listarCategorias() {

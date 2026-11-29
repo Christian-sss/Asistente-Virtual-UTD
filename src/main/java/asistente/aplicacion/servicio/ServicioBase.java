@@ -1,7 +1,7 @@
 package asistente.aplicacion.servicio;
 
-import asistente.config.ConexionBD;
 import asistente.dominio.excepcion.ReglaNegocioException;
+import asistente.infraestructura.salida.persistencia.ConexionBD;
 
 import java.sql.Connection;
 import java.sql.SQLException;

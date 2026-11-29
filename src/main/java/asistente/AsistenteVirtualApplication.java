@@ -8,7 +8,7 @@ import org.springframework.boot.web.server.servlet.context.ServletComponentScan;
  * Punto de entrada del Asistente Virtual UTD (Spring Boot).
  * <p>
  * {@code @ServletComponentScan} registra los servlets existentes anotados con {@code @WebServlet};
- * los filtros y listeners se registran en {@link asistente.config.ConfiguracionWeb}.
+ * los filtros y listeners se registran en {@link asistente.infraestructura.configuracion.ConfiguracionWeb}.
  */
 @SpringBootApplication
 @ServletComponentScan

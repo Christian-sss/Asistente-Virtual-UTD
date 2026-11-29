@@ -7,18 +7,12 @@ import asistente.aplicacion.puerto.salida.ReglaRevisionRepositorio;
 import asistente.aplicacion.puerto.salida.RevisionDocumentoRepositorio;
 import asistente.aplicacion.puerto.salida.TramiteRepositorio;
 import asistente.aplicacion.puerto.salida.ValidadorArchivoPuerto;
-import asistente.config.Configuracion;
-import asistente.dao.EstadisticaDAO;
-import asistente.dao.ReglaRevisionDAO;
-import asistente.dao.RevisionDocumentoDAO;
-import asistente.dao.TramiteDAO;
 import asistente.dominio.excepcion.ReglaNegocioException;
 import asistente.dominio.modelo.ResultadoCriterio;
 import asistente.dominio.modelo.RevisionDocumento;
 import asistente.dominio.modelo.Tramite;
-import asistente.servicio.AlmacenamientoTemporal;
-import asistente.servicio.ExtractorTexto;
-import asistente.servicio.ValidadorArchivo;
+import asistente.infraestructura.configuracion.Configuracion;
+import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -28,16 +22,34 @@ import java.util.Set;
 /**
  * Revisión preliminar de documentos: carga (RF-06), revisión formal y reporte de conformidad (RF-07).
  */
+@Service
 public class ServicioRevisionDocumental extends ServicioBase {
 
-    private final ValidadorArchivoPuerto validador = new ValidadorArchivo();
-    private final AlmacenamientoTemporalPuerto almacenamiento = new AlmacenamientoTemporal();
-    private final ExtractorTextoPuerto extractor = new ExtractorTexto();
+    private final ValidadorArchivoPuerto validador;
+    private final AlmacenamientoTemporalPuerto almacenamiento;
+    private final ExtractorTextoPuerto extractor;
     private final EvaluadorReglas evaluador = new EvaluadorReglas();
-    private final ReglaRevisionRepositorio reglaDAO = new ReglaRevisionDAO();
-    private final RevisionDocumentoRepositorio revisionDAO = new RevisionDocumentoDAO();
-    private final TramiteRepositorio tramiteDAO = new TramiteDAO();
-    private final EstadisticaRepositorio estadisticaDAO = new EstadisticaDAO();
+    private final ReglaRevisionRepositorio reglaDAO;
+    private final RevisionDocumentoRepositorio revisionDAO;
+    private final TramiteRepositorio tramiteDAO;
+    private final EstadisticaRepositorio estadisticaDAO;
+
+    /** Spring crea este servicio y le entrega sus dependencias (inyección por constructor). */
+    public ServicioRevisionDocumental(ValidadorArchivoPuerto validador,
+                                      AlmacenamientoTemporalPuerto almacenamiento,
+                                      ExtractorTextoPuerto extractor,
+                                      ReglaRevisionRepositorio reglaDAO,
+                                      RevisionDocumentoRepositorio revisionDAO,
+                                      TramiteRepositorio tramiteDAO,
+                                      EstadisticaRepositorio estadisticaDAO) {
+        this.validador = validador;
+        this.almacenamiento = almacenamiento;
+        this.extractor = extractor;
+        this.reglaDAO = reglaDAO;
+        this.revisionDAO = revisionDAO;
+        this.tramiteDAO = tramiteDAO;
+        this.estadisticaDAO = estadisticaDAO;
+    }
 
     /** Valida, guarda, revisa y registra el documento; devuelve el id de la revisión. */
     public int revisar(int idTramite, Integer idRequisito, String nombreOriginal, byte[] contenido, String tokenSesion) {
