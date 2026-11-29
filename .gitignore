@@ -9,6 +9,10 @@ release.properties
 *.class
 *.war
 *.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+# Spring Boot
+HELP.md
 
 # Entornos de desarrollo
 .idea/
@@ -20,6 +24,11 @@ dist/
 nbbuild/
 nbdist/
 .nb-gradle/
+.classpath
+.project
+.settings/
+.factorypath
+.sts4-cache/
 
 # Archivos temporales del sistema
 .DS_Store

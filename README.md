@@ -87,8 +87,10 @@ La versión 2.0 cubre los 16 requerimientos funcionales finales del SRS (FD03 v1
 | Capa | Tecnología |
 |------|-----------|
 | Lenguaje | Java 21 |
-| Web | Jakarta Servlet 6.0, JSP y JSTL 3.0 |
-| Servidor | Apache Tomcat 10.1 o superior |
+| Framework | Spring Boot 4.1 (Spring Web), con inyección de dependencias |
+| Arquitectura | Hexagonal (puertos y adaptadores) |
+| Web | Jakarta Servlet 6.1, JSP y JSTL 3.0 |
+| Servidor | Apache Tomcat 11 embebido (incluido en Spring Boot) |
 | Base de datos | PostgreSQL (pool de conexiones Tomcat JDBC) |
 | Interfaz | Bootstrap 5.3, Bootstrap Icons |
 | Mapas | Leaflet.js 1.9, OpenStreetMap, imágenes satelitales de Esri |
@@ -96,25 +98,61 @@ La versión 2.0 cubre los 16 requerimientos funcionales finales del SRS (FD03 v1
 | OCR (opcional) | Tess4J / Tesseract OCR |
 | Antivirus (opcional) | ClamAV (`clamd`) |
 | Seguridad | BCrypt para contraseñas, protección CSRF, control de acceso por rol |
-| Construcción | Maven |
+| Construcción | Maven (incluye Maven Wrapper) |
 
 ## Arquitectura
 
-La aplicación está organizada en capas (MVC):
+La aplicación usa **Spring Boot** y está organizada con **arquitectura hexagonal** (puertos y adaptadores): las reglas del negocio quedan en el centro y no dependen de la web ni de la base de datos.
 
 ```
-Vistas JSP  ──►  Controladores (Servlets)  ──►  Servicios  ──►  DAO  ──►  PostgreSQL
-                       │                              │
-                  Filtros: sesión,              Reglas de negocio,
-                  rol, codificación             bitácora y transacciones
+        Navegador
+            │
+            ▼
+┌──────────────────────────────┐
+│ ENTRADA  (infraestructura)   │   Servlets, filtros, listeners y vistas JSP:
+│ entrada/web                  │   reciben la petición y llaman a un servicio
+└──────────────┬───────────────┘
+               │ llama a
+               ▼
+┌──────────────────────────────┐
+│ APLICACIÓN                   │
+│ aplicacion/servicio          │   Servicios = casos de uso (reglas del negocio)
+│              │ usa           │
+│              ▼               │
+│ aplicacion/puerto/salida     │   Puertos = interfaces: QUÉ se necesita
+└──────────────▲───────────────┘
+               │ implementan
+┌──────────────┴───────────────┐
+│ SALIDA  (infraestructura)    │   Adaptadores = CÓMO se hace:
+│ salida/persistencia          │   DAO con JDBC → PostgreSQL
+│ salida/documentos            │   PDFBox, Tika, Tesseract, ClamAV y disco
+└──────────────────────────────┘
+
+DOMINIO (dominio/): entidades del negocio. Las usan todas las capas y no dependen de nada.
 ```
 
-- **Vistas (JSP):** solo muestran información, sin lógica de negocio.
-- **Controladores:** reciben la petición, validan los parámetros y delegan en los servicios.
-- **Servicios:** aplican las reglas de negocio (validación de contenidos, revisión documental, derivación, estadísticas) y registran cada cambio en la bitácora dentro de la misma transacción.
-- **DAO:** acceso a datos con JDBC y consultas parametrizadas.
+| Capa | Paquete | Qué contiene |
+|------|---------|--------------|
+| **Dominio** | `dominio` | Entidades (`Tramite`, `Requisito`, `Normativa`, …) y `ReglaNegocioException`. |
+| **Aplicación** | `aplicacion.servicio` | Servicios (casos de uso): aplican las reglas de negocio y registran cada cambio en la bitácora dentro de la misma transacción. |
+| | `aplicacion.puerto.salida` | Puertos: interfaces con lo que los servicios necesitan (guardar, buscar, extraer texto…), sin decir cómo se hace. |
+| **Infraestructura** | `infraestructura.entrada.web` | Adaptador de entrada: servlets, filtros (sesión, rol, CSRF) y listeners. Las vistas JSP están en `src/main/webapp/WEB-INF/vistas`. |
+| | `infraestructura.salida.persistencia` | Adaptadores de salida: DAO con JDBC y consultas parametrizadas. |
+| | `infraestructura.salida.documentos` | Adaptadores de salida: archivos temporales, extracción de texto y OCR, validación de archivos y ClamAV. |
+| | `infraestructura.configuracion` | Parámetros del sistema y registro de filtros y listeners. |
 
-Con esta separación se pueden actualizar trámites, requisitos y reglas de revisión desde el panel sin tocar la interfaz ni el código.
+Cada puerto tiene un adaptador que lo implementa:
+
+| Puerto (`aplicacion.puerto.salida`) | Adaptador (`infraestructura.salida`) |
+|-------------------------------------|--------------------------------------|
+| `TramiteRepositorio`, `NormativaRepositorio`, `UsuarioAdministrativoRepositorio` y los demás `*Repositorio` | `TramiteDAO`, `NormativaDAO`, `UsuarioAdministrativoDAO` y los demás `*DAO` |
+| `AlmacenamientoTemporalPuerto` | `AlmacenamientoTemporal` |
+| `ExtractorTextoPuerto` | `ExtractorTexto` |
+| `ValidadorArchivoPuerto` | `ValidadorArchivo` |
+
+**Spring conecta las capas** (inyección de dependencias): crea los servicios (`@Service`), los DAO (`@Repository`) y los adaptadores (`@Component`), y los entrega a quien los necesita (por constructor o con `@Autowired`). Por ejemplo, `ServicioOrientacion` pide un `TramiteRepositorio` y Spring le entrega el `TramiteDAO`.
+
+Con esta separación se pueden actualizar trámites, requisitos y reglas de revisión desde el panel sin tocar la interfaz ni el código. Además, cambiar una tecnología externa (por ejemplo, la base de datos) solo afecta a su adaptador.
 
 ## Estructura del proyecto
 
@@ -127,15 +165,28 @@ Asistente-Virtual-UTD/
 ├── docs/
 │   └── ejemplos/               # Solicitudes PDF de ejemplo para probar la revisión
 ├── src/main/java/asistente/
-│   ├── config/                 # Configuración y conexión a la base de datos
-│   ├── controlador/            # Servlets, filtros y listeners
-│   ├── servicio/               # Lógica de negocio
-│   ├── dao/                    # Acceso a datos
-│   └── modelo/                 # Entidades
+│   ├── AsistenteVirtualApplication.java   # Arranque de Spring Boot
+│   ├── ServletInitializer.java            # Despliegue opcional del WAR en un Tomcat externo
+│   ├── dominio/
+│   │   ├── modelo/                 # Entidades del negocio
+│   │   └── excepcion/              # ReglaNegocioException
+│   ├── aplicacion/
+│   │   ├── servicio/               # Servicios (casos de uso)
+│   │   └── puerto/salida/          # Puertos (interfaces) que usan los servicios
+│   └── infraestructura/
+│       ├── entrada/web/            # Servlets, filtros, listeners y PDF de la hoja de ruta
+│       ├── salida/persistencia/    # DAO (JDBC) y pool de conexiones
+│       ├── salida/documentos/      # Archivos temporales, texto/OCR, validación y ClamAV
+│       └── configuracion/          # Parámetros y registro de filtros y listeners
+├── src/main/resources/
+│   └── application.properties      # Configuración: servidor, base de datos, OCR, ClamAV
 ├── src/main/webapp/
-│   ├── META-INF/context.xml    # Parámetros del entorno
-│   ├── WEB-INF/vistas/         # Páginas JSP (públicas y del panel)
-│   └── recursos/               # CSS, JavaScript y contorno del campus (GeoJSON)
+│   ├── WEB-INF/vistas/             # Páginas JSP (públicas y del panel)
+│   └── recursos/                   # CSS, JavaScript y contorno del campus (GeoJSON)
+├── src/test/java/asistente/        # Prueba de arranque de Spring
+├── mvnw, mvnw.cmd, .mvn/           # Maven Wrapper (no hace falta instalar Maven)
+├── nbactions.xml                   # Run y Debug de NetBeans con Spring Boot
+├── iniciar.ps1                     # Inicia PostgreSQL (si se instaló con Scoop) y la aplicación
 └── pom.xml
 ```
 
@@ -144,9 +195,10 @@ Asistente-Virtual-UTD/
 ### Requisitos
 
 - JDK 21 o superior
-- Apache Maven 3.9 o superior
-- Apache Tomcat 10.1 o superior
 - PostgreSQL 14 o superior
+- Apache NetBeans (opcional, para abrir y ejecutar el proyecto desde el IDE)
+
+No hace falta instalar Maven ni Tomcat: el proyecto trae Maven Wrapper (`mvnw`) y Spring Boot incluye su propio Tomcat.
 
 ### Pasos
 
@@ -168,23 +220,44 @@ Asistente-Virtual-UTD/
    > `01_esquema.sql` vuelve a crear todas las tablas: haga un respaldo antes de ejecutarlo sobre una base con datos.
    > Si la base se creó con una versión anterior del proyecto (plano con coordenadas X/Y), ejecute además `db/03_mapa_real.sql`.
 
-3. **Configurar la conexión** en `src/main/webapp/META-INF/context.xml` (URL, usuario y contraseña de PostgreSQL).
+3. **Configurar la conexión** en `src/main/resources/application.properties` (propiedades `server.servlet.context-parameters.db.url`, `db.usuario` y `db.contrasena`).
 
-4. **Compilar**
+4. **Ejecutar** con una de estas opciones:
 
-   ```bash
-   mvn package
-   ```
+   - **NetBeans:** *File → Open Project*, elegir la carpeta del proyecto y pulsar **Run Project** (F6). El archivo `nbactions.xml` hace que NetBeans inicie la aplicación con Spring Boot, sin configurar ningún servidor. **Debug** también funciona.
+   - **Terminal (Windows):**
 
-5. **Desplegar** `target/asistente-virtual.war` copiándolo a la carpeta `webapps` de Tomcat e iniciar el servidor.
+     ```powershell
+     .\mvnw.cmd spring-boot:run
+     ```
 
-6. Abrir en el navegador: <http://localhost:8080/asistente-virtual/>
+     En Linux o macOS: `./mvnw spring-boot:run`.
+   - **Script:** `.\iniciar.ps1` inicia PostgreSQL (si se instaló con Scoop) y luego la aplicación.
+
+5. Abrir en el navegador: <http://localhost:8080/asistente-virtual/>
 
 Ejemplos para probar la revisión de solicitudes en `docs/ejemplos/`: una solicitud completa y otra con omisiones.
 
+### Generar el WAR (opcional)
+
+```powershell
+.\mvnw.cmd package
+```
+
+Genera `target/asistente-virtual.war`, que se puede:
+
+- ejecutar directamente con `java -jar target/asistente-virtual.war`. La ruta de la carpeta no debe tener espacios, porque si los tiene las páginas JSP no cargan.
+- o copiar a la carpeta `webapps` de un **Apache Tomcat 11** externo.
+
 ## Configuración
 
-Todos los parámetros están en `src/main/webapp/META-INF/context.xml`. También se pueden sobrescribir en Tomcat (`conf/Catalina/localhost/asistente-virtual.xml`) sin recompilar.
+Todos los parámetros están en `src/main/resources/application.properties`. El puerto (`server.port=8080`) y la ruta de la aplicación (`server.servlet.context-path=/asistente-virtual`) también están ahí.
+
+Los parámetros del sistema llevan el prefijo `server.servlet.context-parameters.` (por ejemplo, `server.servlet.context-parameters.db.url`) y la clase `Configuracion` los lee al iniciar. Se pueden cambiar sin recompilar pasándolos al ejecutar:
+
+```powershell
+java -jar target/asistente-virtual.war --server.servlet.context-parameters.db.contrasena=OtraClave
+```
 
 | Parámetro | Descripción | Valor por defecto |
 |-----------|-------------|-------------------|
