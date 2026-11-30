@@ -12,14 +12,16 @@ var MapaCampus = (function () {
         var mapa = L.map(contenedor, {zoomSnap: 0.5, scrollWheelZoom: opciones.ruedaZoom !== false});
         // La página usa Referrer-Policy: same-origin, pero los servidores de OpenStreetMap rechazan (403)
         // las imágenes pedidas sin Referer. Solo estas imágenes envían el origen del sitio (sin ruta).
+        // OpenStreetMap tiene imágenes hasta el zoom 19; el zoom 20 amplía esas mismas imágenes.
         var calles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 19,
+            maxZoom: 20,
+            maxNativeZoom: 19,
             referrerPolicy: 'strict-origin-when-cross-origin',
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores de OpenStreetMap</a>'
         });
         // En Tacna la imagen satelital llega hasta el zoom 17; más cerca se amplía esa misma imagen.
         var satelite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-            maxZoom: 19,
+            maxZoom: 20,
             maxNativeZoom: 17,
             referrerPolicy: 'strict-origin-when-cross-origin',
             attribution: 'Imágenes &copy; Esri, Maxar, Earthstar Geographics'

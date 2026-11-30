@@ -89,6 +89,6 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="${ctx}/recursos/js/mapa-base.js?v=2.3"></script>
-<script src="${ctx}/recursos/js/plano.js?v=2.1"></script>
+<script src="${ctx}/recursos/js/mapa-base.js?v=2.4"></script>
+<script src="${ctx}/recursos/js/plano.js?v=2.2"></script>
 <%@ include file="fragmentos/pie.jspf" %>

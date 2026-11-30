@@ -140,7 +140,7 @@
 
 <c:if test="${not empty dep}">
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="${ctx}/recursos/js/mapa-base.js?v=2.3"></script>
+<script src="${ctx}/recursos/js/mapa-base.js?v=2.4"></script>
 <script>
     (function () {
         var el = document.getElementById('planoAdmin');
@@ -170,7 +170,7 @@
             }
         });
         if (ubicados.length > 0) {
-            mapa.fitBounds(L.latLngBounds(ubicados).pad(0.5), {maxZoom: 18});
+            mapa.fitBounds(L.latLngBounds(ubicados).pad(0.2), {maxZoom: 19});
         }
         var nuevo = null;
         mapa.on('click', function (e) {

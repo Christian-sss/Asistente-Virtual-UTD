@@ -83,7 +83,8 @@
             }
             var encuadre = ruta.length > 0 ? ruta : todos;
             if (encuadre.length > 0) {
-                mapa.fitBounds(L.latLngBounds(encuadre).pad(0.5), {maxZoom: 18});
+                // Encuadre cercano: poco margen alrededor de los puntos y hasta el zoom 19 (nivel de edificio)
+                mapa.fitBounds(L.latLngBounds(encuadre).pad(0.2), {maxZoom: 19});
             }
 
             document.querySelectorAll('[data-ver-punto]').forEach(function (b) {
