@@ -289,3 +289,31 @@ code.regex {
         display: none;
     }
 }
+
+/* Línea de tiempo del seguimiento de expediente (RF-10) */
+.linea-tiempo {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.linea-tiempo li {
+    display: flex;
+    gap: .75rem;
+    align-items: flex-start;
+    padding: .55rem 0;
+    border-top: 1px solid #e9ecef;
+}
+.linea-tiempo .punto {
+    width: .85rem;
+    height: .85rem;
+    border-radius: 50%;
+    margin-top: .3rem;
+    flex-shrink: 0;
+}
+.linea-tiempo li.actual strong {
+    color: var(--azul);
+}
+.linea-tiempo li.pendiente .punto {
+    border: 2px solid #ced4da;
+    background: transparent;
+}

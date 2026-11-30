@@ -44,7 +44,7 @@ Reunir en un solo lugar la información oficial de los trámites y acompañar al
 | **Revisión de la solicitud** | Subir la solicitud (PDF, JPG o PNG, hasta 10 MB) y obtener una revisión preliminar: formato, tamaño, número de páginas, datos básicos (DNI, correo, firma, pago) y seguridad del archivo. Cada criterio se marca como *cumple*, *observado* o *no verificable*. |
 | **Normativa** | Consultar las normas vigentes por palabra clave, trámite o tipo de documento, con sus artículos y fuente oficial. |
 | **Ubicación** | Ver las oficinas sobre el **mapa real del campus** (OpenStreetMap, con vista satelital), la secuencia de visita de cada trámite y los canales digitales de cada dependencia (portales, correos, teléfonos). |
-| **Expediente y derivación** | Entender qué es el cargo, el número de expediente y sus estados, y saber a qué oficina dirigir una consulta. |
+| **Expediente y derivación** | Entender qué es el cargo y los estados del expediente, **consultar el seguimiento** con el número de expediente y el DNI, ver dónde consultar con más detalle y saber a qué oficina dirigir una consulta. |
 | **Retroalimentación** | Reportar de forma anónima información desactualizada o inexacta. |
 
 ### Para el personal de la UTD (panel administrativo)
@@ -73,7 +73,7 @@ La versión 2.0 cubre los 16 requerimientos funcionales finales del SRS (FD03 v1
 | RF-07 | Revisión formal y reporte de conformidad | `/revision/reporte` | `ServicioRevisionDocumental`, `ExtractorTexto`, `EvaluadorReglas` |
 | RF-08 | Consultar normativa | `/normativa` | `NormativaServlet`, `ServicioNormativa` |
 | RF-09 | Mapa del campus y canales digitales | `/ubicacion` | `UbicacionServlet`, `ServicioUbicacion` |
-| RF-10 | Cargo, expediente y derivación | `/derivacion` | `DerivacionServlet`, `ServicioDerivacion` |
+| RF-10 | Cargo, expediente y derivación | `/derivacion` | `DerivacionServlet`, `ServicioDerivacion`, `ServicioSeguimiento` |
 | RF-11 | Retroalimentación anónima | `POST /retroalimentacion` | `DerivacionServlet`, `ServicioEstadistica` |
 | RF-12 | Categorías, trámites, pasos y preguntas guiadas | `/admin/categorias`, `/admin/tramite`, `/admin/preguntas` | `ServicioContenidos` |
 | RF-13 | Requisitos, reglas de revisión y normativas | `/admin/tramite`, `/admin/normativas` | `ServicioContenidos` |
@@ -161,7 +161,8 @@ Asistente-Virtual-UTD/
 ├── db/
 │   ├── 01_esquema.sql          # Creación de tablas
 │   ├── 02_datos.sql            # Datos iniciales: trámites del TUPA, normativa, usuarios
-│   └── 03_mapa_real.sql        # Migración para bases creadas antes del mapa real
+│   ├── 03_mapa_real.sql        # Migración para bases creadas antes del mapa real
+│   └── 04_seguimiento_expediente.sql  # Migración: seguimiento de expedientes
 ├── docs/
 │   └── ejemplos/               # Solicitudes PDF de ejemplo para probar la revisión
 ├── src/main/java/asistente/
@@ -219,6 +220,7 @@ No hace falta instalar Maven ni Tomcat: el proyecto trae Maven Wrapper (`mvnw`) 
 
    > `01_esquema.sql` vuelve a crear todas las tablas: haga un respaldo antes de ejecutarlo sobre una base con datos.
    > Si la base se creó con una versión anterior del proyecto (plano con coordenadas X/Y), ejecute además `db/03_mapa_real.sql`.
+   > Si la base se creó antes del seguimiento de expedientes, ejecute además `db/04_seguimiento_expediente.sql` (no borra datos y se puede repetir).
 
 3. **Configurar la conexión** en `src/main/resources/application.properties` (propiedades `server.servlet.context-parameters.db.url`, `db.usuario` y `db.contrasena`).
 
@@ -284,6 +286,13 @@ Usuarios de prueba incluidos en `db/02_datos.sql`:
 | `admin` | `Admin2026` | ADMIN_CONTENIDOS |
 | `utd` | `Utd2026` | PERSONAL_UTD |
 
+Expedientes de prueba para el **seguimiento** (en *Expediente*, `/derivacion`), todos con el DNI `70451236`:
+
+| Expediente | Trámite | Estado actual |
+|------------|---------|---------------|
+| `0123456` | Constancia de Ingreso | En trámite |
+| `0234567` | Certificado de Estudios | Observado |
+| `0345678` | Constancia de Egresado | Atendido |
 
 ### Flujo de publicación
 
@@ -298,6 +307,7 @@ Hay información que debe confirmar la UTD:
 - **Ubicación de las oficinas:** los puntos de atención están en posiciones aproximadas dentro de la Ciudad Universitaria. Cada oficina se ubica en su edificio desde *Ubicaciones y canales*: clic en el formulario del punto y luego clic en el mapa (la vista satelital ayuda a reconocer los edificios).
 - **Canales digitales:** solo están cargados los conocidos (portal institucional, central telefónica, correos de Registros Académicos y el TUPA publicado en El Peruano). Falta registrar la mesa de partes virtual y las plataformas de cada dependencia.
 - **Reglas de derivación:** revisar las palabras clave iniciales en *Derivación*.
+- **Seguimiento de expedientes:** los expedientes cargados son de demostración. Los movimientos reales los debe registrar el personal de la UTD; por ahora se cargan en la base de datos (tablas `expediente` y `movimiento_expediente`), porque el panel aún no tiene una pantalla para hacerlo.
 
 ## Fuente de la información
 

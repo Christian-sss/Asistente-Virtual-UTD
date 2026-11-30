@@ -1,0 +1,15 @@
+<%-- Puntos de atención, canales digitales y enlace al mapa de la dependencia "dep" (datos de RF-14) --%>
+<h3 class="h6 mb-1"><c:out value="${dep.nombre}"/></h3>
+<c:forEach var="p" items="${dep.puntos}">
+    <p class="small mb-1"><i class="bi bi-geo-alt"></i> <strong><c:out value="${p.nombre}"/></strong>
+        <c:if test="${not empty p.referencia}">, <c:out value="${p.referencia}"/></c:if><br>
+        <c:out value="${p.sede}"/><c:if test="${not empty p.horario}"> &middot; <c:out value="${p.horario}"/></c:if></p>
+</c:forEach>
+<c:forEach var="ca" items="${dep.canales}">
+    <p class="small mb-1 canal-item"><i class="bi ${ca.icono}"></i>
+        <c:choose>
+            <c:when test="${ca.enlace}"><a href="<c:out value='${ca.valor}'/>" target="_blank" rel="noopener"><c:out value="${ca.nombre}"/></a></c:when>
+            <c:otherwise><c:out value="${ca.nombre}"/>: <c:out value="${ca.valor}"/></c:otherwise>
+        </c:choose></p>
+</c:forEach>
+<a class="btn btn-sm btn-outline-primary mt-1" href="${ctx}/ubicacion?dependencia=${dep.id}#dep${dep.id}"><i class="bi bi-map"></i> Ver en el mapa</a>

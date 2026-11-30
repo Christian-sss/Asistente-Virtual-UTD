@@ -189,6 +189,29 @@ CREATE TABLE resultado_criterio (
 );
 
 -- ---------------------------------------------------------------------
+-- Seguimiento de expedientes (RF-10). El número lo asigna la mesa de partes
+-- de la UTD (RN-16); el sistema solo registra sus movimientos para que el
+-- solicitante los consulte. El DNI se guarda como huella SHA-256, no en texto.
+-- ---------------------------------------------------------------------
+CREATE TABLE expediente (
+    numero          CHAR(7)      PRIMARY KEY CHECK (numero ~ '^[0-9]{7}$'),
+    dni_hash        CHAR(64)     NOT NULL,
+    id_tramite      INTEGER      REFERENCES tramite ON DELETE SET NULL,
+    fecha_recepcion TIMESTAMP    NOT NULL DEFAULT now()
+);
+
+CREATE TABLE movimiento_expediente (
+    id_movimiento   SERIAL PRIMARY KEY,
+    numero          CHAR(7)      NOT NULL REFERENCES expediente ON DELETE CASCADE,
+    estado          VARCHAR(20)  NOT NULL
+                    CHECK (estado IN ('RECIBIDO', 'DERIVADO', 'EN_TRAMITE', 'OBSERVADO', 'ATENDIDO', 'ARCHIVADO')),
+    id_dependencia  INTEGER      REFERENCES dependencia ON DELETE SET NULL,
+    detalle         VARCHAR(300),
+    fecha           TIMESTAMP    NOT NULL DEFAULT now()
+);
+CREATE INDEX idx_movimiento_expediente ON movimiento_expediente (numero, fecha);
+
+-- ---------------------------------------------------------------------
 -- Seguridad y trazabilidad
 -- ---------------------------------------------------------------------
 CREATE TABLE rol (

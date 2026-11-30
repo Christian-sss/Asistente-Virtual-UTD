@@ -27,28 +27,87 @@
                 </div>
             </div>
 
-            <div class="card tarjeta mb-4">
+            <div class="card tarjeta mb-4" id="seguimiento">
                 <div class="card-body">
-                    <h2 class="h5 titulo-seccion"><i class="bi bi-123"></i> El número de expediente</h2>
-                    <p class="mb-2">La UTD asigna a cada trámite un <strong>número de expediente de siete dígitos</strong> (por ejemplo, 0123456).
-                        Con ese número se registra y se hace el seguimiento de tu trámite en las oficinas que intervienen.</p>
-                    <form class="row g-2 align-items-end" method="get" action="${ctx}/derivacion">
-                        <div class="col-sm-7">
-                            <label class="form-label small" for="expediente">Comprueba el formato de tu número</label>
-                            <input class="form-control" id="expediente" name="expediente" inputmode="numeric" maxlength="12"
-                                   value="<c:out value='${expediente}'/>" placeholder="7 dígitos">
+                    <h2 class="h5 titulo-seccion"><i class="bi bi-signpost-split"></i> Seguimiento de tu expediente</h2>
+                    <p class="mb-2">La UTD asigna a cada trámite un <strong>número de expediente de siete dígitos</strong>, que figura en tu cargo.
+                        Ingrésalo junto con tu DNI para ver en qué oficina está tu trámite.</p>
+                    <form class="row g-2 align-items-end" method="post" action="${ctx}/derivacion#seguimiento" autocomplete="off">
+                        <input type="hidden" name="_csrf" value="${csrf}">
+                        <div class="col-sm-5">
+                            <label class="form-label small" for="expediente">Número de expediente</label>
+                            <input class="form-control" id="expediente" name="expediente" inputmode="numeric" maxlength="7" required
+                                   value="<c:out value='${expediente}'/>" placeholder="0123456">
                         </div>
-                        <div class="col-sm-5 d-grid"><button class="btn btn-outline-primary"><i class="bi bi-check2-circle"></i> Comprobar</button></div>
+                        <div class="col-sm-4">
+                            <label class="form-label small" for="dni">DNI del solicitante</label>
+                            <input class="form-control" id="dni" name="dni" inputmode="numeric" maxlength="8" required placeholder="8 dígitos">
+                        </div>
+                        <div class="col-sm-3 d-grid"><button class="btn btn-primary"><i class="bi bi-search"></i> Consultar</button></div>
                     </form>
-                    <c:if test="${not empty expediente}">
-                        <div class="alert ${expedienteValido ? 'alert-success' : 'alert-warning'} small mt-3 mb-0">
-                            <c:choose>
-                                <c:when test="${expedienteValido}">El número tiene el formato correcto de siete dígitos. Para conocer su estado consulte en la
-                                    ventanilla de la UTD o por los canales de la dependencia; este asistente no consulta el sistema institucional.</c:when>
-                                <c:otherwise>El número de expediente debe tener exactamente siete dígitos, sin letras ni guiones. Revise su cargo.</c:otherwise>
-                            </c:choose>
+                    <c:if test="${not empty errorSeguimiento}">
+                        <div class="alert alert-warning small mt-3 mb-0"><c:out value="${errorSeguimiento}"/></div>
+                    </c:if>
+                    <c:if test="${not empty seguimiento}">
+                        <div class="border rounded p-3 mt-3">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                <div>
+                                    <h3 class="h6 mb-0">Expediente <c:out value="${seguimiento.numero}"/></h3>
+                                    <p class="small text-secondary mb-0"><c:out value="${seguimiento.tramite}"/>
+                                        <c:if test="${not empty seguimiento.plazoReferencial}"> &middot; plazo TUPA: <c:out value="${seguimiento.plazoReferencial}"/></c:if></p>
+                                </div>
+                                <span class="badge text-bg-${colorEstado[seguimiento.estadoActual]}"><c:out value="${seguimiento.estadoActualTexto}"/></span>
+                            </div>
+                            <ul class="linea-tiempo">
+                                <c:forEach var="m" items="${seguimiento.movimientos}" varStatus="st">
+                                    <li class="${st.last ? 'actual' : ''}">
+                                        <span class="punto text-bg-${colorEstado[m.estado]}"></span>
+                                        <div class="flex-grow-1">
+                                            <strong><c:out value="${m.estadoTexto}"/></strong>
+                                            <c:if test="${not empty m.dependencia}"><div class="small text-secondary"><c:out value="${m.dependencia}"/></div></c:if>
+                                            <c:if test="${not empty m.detalle}"><div class="small"><c:out value="${m.detalle}"/></div></c:if>
+                                        </div>
+                                        <span class="small text-secondary text-nowrap"><c:out value="${m.fechaTexto}"/></span>
+                                    </li>
+                                </c:forEach>
+                                <c:forEach var="p" items="${seguimiento.estadosPendientes}">
+                                    <li class="pendiente">
+                                        <span class="punto"></span>
+                                        <div class="flex-grow-1 text-secondary"><c:out value="${p}"/></div>
+                                        <span class="small text-secondary">pendiente</span>
+                                    </li>
+                                </c:forEach>
+                            </ul>
+                            <c:if test="${seguimiento.observado}">
+                                <div class="alert alert-warning small mt-2 mb-0"><i class="bi bi-exclamation-triangle"></i>
+                                    Tu expediente tiene una observación: subsánala en el plazo indicado para que el trámite continúe.</div>
+                            </c:if>
                         </div>
                     </c:if>
+                </div>
+            </div>
+
+            <div class="card tarjeta mb-4" id="donde-consultar">
+                <div class="card-body">
+                    <h2 class="h5 titulo-seccion"><i class="bi bi-question-circle"></i> ¿Dónde consultar con más detalle?</h2>
+                    <p class="small text-secondary">Para dudas sobre tu caso, acude o comunícate con estos canales. Ten a mano tu número de expediente.</p>
+                    <c:if test="${not empty oficinaSeguimiento}">
+                        <div class="border border-primary rounded p-3 mb-3">
+                            <span class="badge text-bg-primary mb-1">Oficina que atiende tu trámite</span>
+                            <c:set var="dep" value="${oficinaSeguimiento}"/>
+                            <%@ include file="fragmentos/contacto-dependencia.jspf" %>
+                        </div>
+                    </c:if>
+                    <c:if test="${not empty dependenciaUtd}">
+                        <div class="border rounded p-3 ${expedienteEnUtd ? 'border-primary' : ''}">
+                            <span class="badge text-bg-success mb-1">Ventanilla de la UTD</span>
+                            <c:if test="${expedienteEnUtd}"><span class="badge text-bg-primary mb-1">Tu expediente está aquí</span></c:if>
+                            <c:set var="dep" value="${dependenciaUtd}"/>
+                            <%@ include file="fragmentos/contacto-dependencia.jspf" %>
+                            <p class="small text-secondary mt-2 mb-0">Lleva tu cargo y tu DNI.</p>
+                        </div>
+                    </c:if>
+                    <p class="small text-secondary mt-3 mb-0">¿Tu consulta es de otra oficina? Usa <a href="#derivar">¿A qué oficina debo ir?</a></p>
                 </div>
             </div>
 
@@ -67,7 +126,7 @@
                             </tbody>
                         </table>
                     </div>
-                    <p class="small text-secondary mt-2 mb-0">Información referencial: el asistente no procesa pagos, no asigna números de expediente ni consulta su estado.</p>
+                    <p class="small text-secondary mt-2 mb-0">Los movimientos que ves en «Seguimiento» los registra el personal de la UTD. El asistente no procesa pagos ni asigna números de expediente.</p>
                 </div>
             </div>
         </div>
