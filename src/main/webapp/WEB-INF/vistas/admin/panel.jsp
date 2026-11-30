@@ -67,10 +67,6 @@
     <c:if test="${usr.rol == 'ADMIN_CONTENIDOS'}">
         <div class="d-flex flex-wrap gap-2 mt-4">
             <a class="btn btn-primary" href="${ctx}/admin/tramite"><i class="bi bi-plus-lg"></i> Nuevo trámite</a>
-            <a class="btn btn-outline-primary" href="${ctx}/admin/preguntas"><i class="bi bi-diagram-3"></i> Editar preguntas guiadas</a>
-            <a class="btn btn-outline-primary" href="${ctx}/admin/normativas"><i class="bi bi-journal-plus"></i> Gestionar normativas</a>
-            <a class="btn btn-outline-primary" href="${ctx}/admin/ubicaciones"><i class="bi bi-geo-alt"></i> Ubicaciones y canales</a>
-            <a class="btn btn-outline-primary" href="${ctx}/admin/usuarios"><i class="bi bi-people"></i> Usuarios</a>
         </div>
     </c:if>
     <c:if test="${usr.rol == 'PERSONAL_UTD'}">
