@@ -60,7 +60,7 @@ Reunir en un solo lugar la información oficial de los trámites y acompañar al
 
 ## Requerimientos funcionales
 
-La versión 2.0 cubre los 16 requerimientos funcionales finales del SRS (FD03 v1.1) y el RF-17 del SAD (FD04).
+La versión 2.0 cubre los 17 requerimientos funcionales del SRS (FD03 v1.3) y del SAD (FD04 v1.2).
 
 | RF | Requerimiento | Ruta | Componentes principales |
 |----|---------------|------|-------------------------|
@@ -73,14 +73,14 @@ La versión 2.0 cubre los 16 requerimientos funcionales finales del SRS (FD03 v1
 | RF-07 | Revisión formal y reporte de conformidad | `/revision/reporte` | `ServicioRevisionDocumental`, `ExtractorTexto`, `EvaluadorReglas` |
 | RF-08 | Consultar normativa | `/normativa` | `NormativaServlet`, `ServicioNormativa` |
 | RF-09 | Mapa del campus y canales digitales | `/ubicacion` | `UbicacionServlet`, `ServicioUbicacion` |
-| RF-10 | Cargo, expediente y derivación | `/derivacion` | `DerivacionServlet`, `ServicioDerivacion`, `ServicioSeguimiento` |
+| RF-10 | Cargo, expediente y derivación | `/derivacion` | `DerivacionServlet`, `ServicioDerivacion` |
 | RF-11 | Retroalimentación anónima | `POST /retroalimentacion` | `DerivacionServlet`, `ServicioEstadistica` |
 | RF-12 | Categorías, trámites, pasos y preguntas guiadas | `/admin/categorias`, `/admin/tramite`, `/admin/preguntas` | `ServicioContenidos` |
 | RF-13 | Requisitos, reglas de revisión y normativas | `/admin/tramite`, `/admin/normativas` | `ServicioContenidos` |
 | RF-14 | Puntos de atención, canales y reglas de derivación | `/admin/ubicaciones`, `/admin/derivacion` | `AdminUbicacionServlet`, `ServicioUbicacion` |
 | RF-15 | Validar y publicar contenidos | `/admin/validacion` | `AdminValidacionServlet`, `ServicioValidacion` |
 | RF-16 | Reportes por periodo y exportación CSV | `/admin/reportes` | `ReporteServlet`, `ServicioEstadistica` |
-| RF-17 | Eliminación automática de documentos (24 h) | Tarea programada | `LimpiezaArchivosListener`, `ServicioLimpieza` |
+| RF-17 | Consultar seguimiento del expediente | `POST /derivacion` | `DerivacionServlet`, `ServicioSeguimiento` |
 
 ## Tecnologías
 
