@@ -87,30 +87,6 @@
                 </div>
             </div>
 
-            <div class="card tarjeta mb-4" id="donde-consultar">
-                <div class="card-body">
-                    <h2 class="h5 titulo-seccion"><i class="bi bi-question-circle"></i> ¿Dónde consultar con más detalle?</h2>
-                    <p class="small text-secondary">Para dudas sobre tu caso, acude o comunícate con estos canales. Ten a mano tu número de expediente.</p>
-                    <c:if test="${not empty oficinaSeguimiento}">
-                        <div class="border border-primary rounded p-3 mb-3">
-                            <span class="badge text-bg-primary mb-1">Oficina que atiende tu trámite</span>
-                            <c:set var="dep" value="${oficinaSeguimiento}"/>
-                            <%@ include file="fragmentos/contacto-dependencia.jspf" %>
-                        </div>
-                    </c:if>
-                    <c:if test="${not empty dependenciaUtd}">
-                        <div class="border rounded p-3 ${expedienteEnUtd ? 'border-primary' : ''}">
-                            <span class="badge text-bg-success mb-1">Ventanilla de la UTD</span>
-                            <c:if test="${expedienteEnUtd}"><span class="badge text-bg-primary mb-1">Tu expediente está aquí</span></c:if>
-                            <c:set var="dep" value="${dependenciaUtd}"/>
-                            <%@ include file="fragmentos/contacto-dependencia.jspf" %>
-                            <p class="small text-secondary mt-2 mb-0">Lleva tu cargo y tu DNI.</p>
-                        </div>
-                    </c:if>
-                    <p class="small text-secondary mt-3 mb-0">¿Tu consulta es de otra oficina? Usa <a href="#derivar">¿A qué oficina debo ir?</a></p>
-                </div>
-            </div>
-
             <div class="card tarjeta mb-4">
                 <div class="card-body">
                     <h2 class="h5 titulo-seccion"><i class="bi bi-signpost-2"></i> Estados de seguimiento</h2>

@@ -44,7 +44,7 @@ Reunir en un solo lugar la información oficial de los trámites y acompañar al
 | **Revisión de la solicitud** | Subir la solicitud (PDF, JPG o PNG, hasta 10 MB) y obtener una revisión preliminar: formato, tamaño, número de páginas, datos básicos (DNI, correo, firma, pago) y seguridad del archivo. Cada criterio se marca como *cumple*, *observado* o *no verificable*. |
 | **Normativa** | Consultar las normas vigentes por palabra clave, trámite o tipo de documento, con sus artículos y fuente oficial. |
 | **Ubicación** | Ver las oficinas sobre el **mapa real del campus** (OpenStreetMap, con vista satelital), la secuencia de visita de cada trámite y los canales digitales de cada dependencia (portales, correos, teléfonos). |
-| **Expediente y derivación** | Entender qué es el cargo y los estados del expediente, **consultar el seguimiento** con el número de expediente y el DNI, ver dónde consultar con más detalle y saber a qué oficina dirigir una consulta. |
+| **Expediente y derivación** | Entender qué es el cargo y los estados del expediente, **consultar el seguimiento** con el número de expediente y el DNI, y saber a qué oficina dirigir una consulta. |
 | **Retroalimentación** | Reportar de forma anónima información desactualizada o inexacta. |
 
 ### Para el personal de la UTD (panel administrativo)

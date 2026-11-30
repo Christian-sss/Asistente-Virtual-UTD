@@ -4,11 +4,8 @@ import asistente.aplicacion.servicio.ServicioDerivacion;
 import asistente.aplicacion.servicio.ServicioEstadistica;
 import asistente.aplicacion.servicio.ServicioOrientacion;
 import asistente.aplicacion.servicio.ServicioSeguimiento;
-import asistente.aplicacion.servicio.ServicioUbicacion;
 import asistente.dominio.excepcion.ReglaNegocioException;
-import asistente.dominio.modelo.Dependencia;
 import asistente.dominio.modelo.Expediente;
-import asistente.dominio.modelo.MovimientoExpediente;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -44,8 +41,6 @@ public class DerivacionServlet extends ServletBase {
     private ServicioOrientacion orientacion;
     @Autowired
     private ServicioSeguimiento seguimiento;
-    @Autowired
-    private ServicioUbicacion ubicacion;
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -62,7 +57,6 @@ public class DerivacionServlet extends ServletBase {
             req.setAttribute("resultados", resultados);
             estadistica.registrar("DERIVACION", null, resultados.isEmpty() ? null : resultados.get(0).dependencia().getId());
         }
-        cargarDondeConsultar(req);
         req.setAttribute("consulta", consulta);
         req.setAttribute("tramites", orientacion.buscarTramites(null, null));
         vista(req, resp, "derivacion");
@@ -123,23 +117,6 @@ public class DerivacionServlet extends ServletBase {
             }
         } catch (ReglaNegocioException ex) {
             req.setAttribute("errorSeguimiento", ex.getMessage());
-        }
-    }
-
-    /** Datos de «¿Dónde consultar con más detalle?»: la UTD y, si hay seguimiento, la oficina que lo atiende. */
-    private void cargarDondeConsultar(HttpServletRequest req) {
-        List<Dependencia> dependencias = ubicacion.dependencias();
-        req.setAttribute("dependenciaUtd", dependencias.stream().filter(Dependencia::isUtd).findFirst().orElse(null));
-        Expediente e = (Expediente) req.getAttribute("seguimiento");
-        MovimientoExpediente ultimo = e == null ? null : e.getUltimoMovimiento();
-        if (ultimo != null && ultimo.getIdDependencia() != null) {
-            dependencias.stream().filter(d -> d.getId() == ultimo.getIdDependencia()).findFirst().ifPresent(d -> {
-                if (d.isUtd()) {
-                    req.setAttribute("expedienteEnUtd", Boolean.TRUE);
-                } else {
-                    req.setAttribute("oficinaSeguimiento", d);
-                }
-            });
         }
     }
 }
