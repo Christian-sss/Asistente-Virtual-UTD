@@ -1,4 +1,5 @@
 <%@ page pageEncoding="UTF-8" %>
+<%-- RF-12: árbol de preguntas guiadas; cada opción lleva a otra pregunta o a un trámite. --%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="titulo" value="Preguntas guiadas"/>
 <c:set var="menu" value="admin"/>

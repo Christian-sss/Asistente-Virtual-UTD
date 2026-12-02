@@ -54,24 +54,30 @@ public class ServicioRevisionDocumental extends ServicioBase {
     /** Valida, guarda, revisa y registra el documento; devuelve el id de la revisión. */
     public int revisar(int idTramite, Integer idRequisito, String nombreOriginal, byte[] contenido, String tokenSesion) {
         Tramite t = consultar(cn -> tramiteDAO.buscarPorId(cn, idTramite));
+        // RF-06: solo se revisan documentos de trámites publicados.
         if (t == null || !t.isPublicado()) {
             throw new ReglaNegocioException("Seleccione un trámite publicado.");
         }
         if (idRequisito != null && t.getRequisitos().stream().noneMatch(r -> r.getId() == idRequisito)) {
             throw new ReglaNegocioException("El requisito seleccionado no pertenece a este trámite.");
         }
+        // Revisa tipo real, tamaño, páginas y antivirus; si falla, lanza el error.
         ValidadorArchivoPuerto.Validacion v = validador.validar(nombreOriginal, contenido);
+        // Guarda el archivo fuera de la carpeta pública con un nombre aleatorio (UUID).
         String uuid = almacenamiento.guardar(contenido);
         try {
+            // RF-07: saca el texto del PDF o de la imagen (con OCR si está activo).
             ExtractorTextoPuerto.Extraccion ex = extractor.extraerConDetalle(contenido, v.tipoMime());
             String texto = ex.texto();
             List<ResultadoCriterio> resultados = new ArrayList<>(v.criterios());
+            // Criterio "Texto legible": si no hay texto, las reglas quedan como no verificables.
             boolean legible = texto.strip().length() >= EvaluadorReglas.TEXTO_MINIMO;
             resultados.add(ValidadorArchivoPuerto.basico("Texto legible", legible ? "CUMPLE" : "NO_VERIFICABLE",
                     legible ? (ex.ocr() ? "Se reconoció el texto con OCR; verifique los datos marcados." : "Se extrajo el texto del documento.")
                             : Configuracion.ocrHabilitado()
                                 ? "No se pudo reconocer texto legible (imagen borrosa o escaneo de baja calidad)."
                                 : "No hay texto extraíble (imagen o escaneado) y el OCR no está habilitado en el servidor."));
+            // Aplica las reglas de revisión activas del trámite (DNI, correo, pago, etc.).
             resultados.addAll(evaluador.evaluar(consultar(cn -> reglaDAO.listarPorTramite(cn, idTramite, true)), texto));
 
             RevisionDocumento r = new RevisionDocumento();
@@ -84,7 +90,9 @@ public class ServicioRevisionDocumental extends ServicioBase {
             r.setTamanoBytes(contenido.length);
             r.setNumeroPaginas(v.paginas());
             r.setFechaCarga(LocalDateTime.now());
+            // El documento vence a las 24 horas (RN-05) y luego se elimina.
             r.setFechaExpiracion(r.getFechaCarga().plusHours(Configuracion.horasRetencion()));
+            // Estado general del reporte según el peor resultado.
             r.setEstado(EvaluadorReglas.estadoGeneral(resultados));
             return enTransaccion(cn -> {
                 int id = revisionDAO.registrar(cn, r);
@@ -95,6 +103,7 @@ public class ServicioRevisionDocumental extends ServicioBase {
                 return id;
             });
         } catch (RuntimeException e) {
+            // Si algo falla, borra el archivo para no dejar copias.
             almacenamiento.eliminar(uuid);
             throw e;
         }
@@ -112,6 +121,7 @@ public class ServicioRevisionDocumental extends ServicioBase {
             if (r == null) {
                 throw new ReglaNegocioException("La revisión no existe o ya expiró.");
             }
+            // Solo cambian los criterios de confirmación asistida (firma, fotos, anexos).
             for (ResultadoCriterio c : r.getResultados()) {
                 if (!"CONFIRMACION_ASISTIDA".equals(c.getTipo())) {
                     continue;
@@ -126,6 +136,7 @@ public class ServicioRevisionDocumental extends ServicioBase {
                 revisionDAO.actualizarResultado(cn, c.getId(), idRevision, c.getResultado(), c.getDetalle());
                 estadisticaDAO.actualizarObservacion(cn, idRevision, c.getCriterio(), c.getResultado());
             }
+            // Recalcula el estado general con lo que confirmó el usuario.
             revisionDAO.actualizarEstado(cn, idRevision, EvaluadorReglas.estadoGeneral(r.getResultados()));
             return null;
         });

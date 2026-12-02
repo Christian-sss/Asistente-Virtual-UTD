@@ -21,6 +21,7 @@ import java.util.List;
 public class PreguntaGuiaDAO implements PreguntaGuiaRepositorio {
 
     public PreguntaGuia buscarInicial(Connection cn) throws SQLException {
+        // RF-04: la pregunta con la que empieza la orientación.
         try (PreparedStatement ps = cn.prepareStatement("SELECT * FROM pregunta_guia WHERE es_inicial ORDER BY id_pregunta LIMIT 1");
              ResultSet rs = ps.executeQuery()) {
             return rs.next() ? completar(cn, mapear(rs)) : null;
@@ -80,6 +81,7 @@ public class PreguntaGuiaDAO implements PreguntaGuiaRepositorio {
     }
 
     public void eliminarPregunta(Connection cn, int id) throws SQLException {
+        // La pregunta inicial nunca se borra.
         try (PreparedStatement ps = cn.prepareStatement("DELETE FROM pregunta_guia WHERE id_pregunta = ? AND NOT es_inicial")) {
             ps.setInt(1, id);
             ps.executeUpdate();
@@ -114,6 +116,7 @@ public class PreguntaGuiaDAO implements PreguntaGuiaRepositorio {
         }
     }
 
+    // Cada opción muestra a dónde lleva: a un trámite o a otra pregunta.
     private static final String SELECT_OPCION = "SELECT o.*, coalesce('Trámite: ' || t.nombre, 'Pregunta: ' || p.texto, '(sin destino)') AS destino "
             + "FROM opcion_respuesta o LEFT JOIN tramite t ON t.id_tramite = o.id_tramite "
             + "LEFT JOIN pregunta_guia p ON p.id_pregunta = o.id_pregunta_siguiente ";

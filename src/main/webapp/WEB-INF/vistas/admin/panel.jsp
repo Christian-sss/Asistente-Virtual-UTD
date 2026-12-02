@@ -1,4 +1,5 @@
 <%@ page pageEncoding="UTF-8" %>
+<%-- Panel de administración: resumen, documentos temporales y últimos cambios. --%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="titulo" value="Panel"/>
 <c:set var="menu" value="admin"/>

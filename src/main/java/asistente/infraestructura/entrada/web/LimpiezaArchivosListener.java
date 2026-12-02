@@ -12,7 +12,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Tarea programada que elimina cada hora los documentos cargados cuyo plazo de 24 horas venció (RF-17).
+ * Tarea programada que elimina cada hora los documentos cargados cuyo plazo de 24 horas venció (RF-06, RN-05).
  */
 public class LimpiezaArchivosListener implements ServletContextListener {
 

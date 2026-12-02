@@ -30,6 +30,7 @@ public abstract class ServicioBase {
     /** Ejecuta cambios en una sola transacción (el cambio y su bitácora se confirman juntos). */
     protected <T> T enTransaccion(Operacion<T> op) {
         try (Connection cn = ConexionBD.obtener()) {
+            // Todo se guarda junto: si algo falla, se deshace todo (rollback).
             cn.setAutoCommit(false);
             try {
                 T r = op.ejecutar(cn);

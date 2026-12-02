@@ -37,6 +37,7 @@ public class AdminServlet extends ServletBase {
             }
             case "/admin/contrasena" -> vista(req, resp, "admin/contrasena");
             case "/admin/limpieza" -> redirigir(req, resp, "/admin");
+            // Resumen del panel: totales, documentos temporales, última limpieza y últimos cambios.
             default -> {
                 req.setAttribute("estadisticas", contenidos.estadisticas());
                 req.setAttribute("temporales", limpieza.documentosTemporales());
@@ -51,6 +52,7 @@ public class AdminServlet extends ServletBase {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         try {
+            // Cambio de contraseña del propio usuario.
             if ("/admin/contrasena".equals(req.getServletPath())) {
                 autenticacion.cambiarContrasena(usuario(req), req.getParameter("actual"), req.getParameter("nueva"),
                         req.getParameter("confirmacion"));
@@ -58,6 +60,7 @@ public class AdminServlet extends ServletBase {
                 redirigir(req, resp, "/admin");
                 return;
             }
+            // Limpieza manual: borra ya los documentos vencidos (RN-05).
             if ("/admin/limpieza".equals(req.getServletPath())) {
                 int n = limpieza.eliminarVencidos("MANUAL");
                 mensaje(req, "success", "Limpieza ejecutada: " + n + " documento(s) vencido(s) eliminado(s).");

@@ -48,6 +48,7 @@ public class ServicioOrientacion extends ServicioBase {
         return consultar(cn -> {
             List<Categoria> categorias = tramiteDAO.listarCategorias(cn);
             Map<Integer, Integer> totales = new HashMap<>();
+            // Cuenta cuántos trámites publicados tiene cada categoría.
             for (Tramite t : visibles(cn)) {
                 totales.merge(t.getIdCategoria(), 1, Integer::sum);
             }
@@ -60,13 +61,16 @@ public class ServicioOrientacion extends ServicioBase {
 
     /** Catálogo público: versión publicada de cada trámite, filtrada por palabra clave y categoría (RF-03). */
     public List<Tramite> buscarTramites(String texto, Integer idCategoria) {
+        // RF-03: el texto se compara en minúsculas y sin tildes.
         String q = normalizar(texto);
         return consultar(cn -> {
             List<Tramite> l = new ArrayList<>();
             for (Tramite t : visibles(cn)) {
+                // Descarta los que no son de la categoría elegida.
                 if (idCategoria != null && t.getIdCategoria() != idCategoria) {
                     continue;
                 }
+                // Busca la palabra en el nombre, la descripción, el código TUPA y la categoría.
                 if (!q.isEmpty() && !(normalizar(t.getNombre()) + " " + normalizar(t.getDescripcion()) + " "
                         + normalizar(t.getCodigoTupa()) + " " + normalizar(t.getCategoria())).contains(q)) {
                     continue;
@@ -91,6 +95,7 @@ public class ServicioOrientacion extends ServicioBase {
         if (fila == null || !fila.isPublicado()) {
             return null;
         }
+        // Si hay cambios sin validar, el público ve la copia aprobada; si no, el trámite tal cual.
         Tramite v = VersionPublicada.leer(tramiteDAO.leerVersionPublicada(cn, id));
         if (v == null) {
             return fila;
@@ -110,6 +115,7 @@ public class ServicioOrientacion extends ServicioBase {
             orden.put(c.getId(), c.getOrden());
         }
         List<Tramite> l = new ArrayList<>();
+        // Para cada trámite publicado se toma la versión aprobada.
         for (Tramite fila : tramiteDAO.buscarPublicados(cn, null, null)) {
             Tramite v = VersionPublicada.leer(tramiteDAO.leerVersionPublicada(cn, fila.getId()));
             if (v == null) {
@@ -118,6 +124,7 @@ public class ServicioOrientacion extends ServicioBase {
             v.setCategoria(categorias.getOrDefault(v.getIdCategoria(), fila.getCategoria()));
             l.add(v);
         }
+        // Ordena por el orden de la categoría y luego por nombre.
         l.sort(Comparator.comparing((Tramite t) -> orden.getOrDefault(t.getIdCategoria(), 999))
                 .thenComparing(Tramite::getNombre, String.CASE_INSENSITIVE_ORDER));
         return l;
@@ -128,6 +135,7 @@ public class ServicioOrientacion extends ServicioBase {
         for (PuntoAtencion p : tramiteDAO.listarPuntos(cn)) {
             puntos.put(p.getId(), p);
         }
+        // Actualiza las oficinas con sus datos actuales (dirección, horario).
         t.setPunto(t.getIdPunto() == null ? null : puntos.get(t.getIdPunto()));
         for (Paso p : t.getPasos()) {
             p.setPunto(p.getIdPunto() == null ? null : puntos.get(p.getIdPunto()));
@@ -136,6 +144,7 @@ public class ServicioOrientacion extends ServicioBase {
         for (ArticuloNormativo a : normativaDAO.listarTodosArticulos(cn)) {
             vigencia.put(a.getId(), a.isVigente());
         }
+        // Quita artículos eliminados y actualiza si la norma sigue vigente.
         for (Requisito r : t.getRequisitos()) {
             r.getArticulos().removeIf(a -> !vigencia.containsKey(a.getId()));
             for (ArticuloNormativo a : r.getArticulos()) {
@@ -166,10 +175,12 @@ public class ServicioOrientacion extends ServicioBase {
 
     public Siguiente resolverSiguiente(int idOpcion) {
         return consultar(cn -> {
+            // RF-04: busca la opción que eligió el usuario.
             OpcionRespuesta o = preguntaDAO.buscarOpcion(cn, idOpcion);
             if (o == null) {
                 throw new ReglaNegocioException("La opción seleccionada no existe.");
             }
+            // La opción termina en un trámite: solo se acepta si está publicado.
             if (o.getIdTramite() != null) {
                 Tramite t = tramiteDAO.buscarPorId(cn, o.getIdTramite());
                 if (t == null || !t.isPublicado()) {
@@ -177,6 +188,7 @@ public class ServicioOrientacion extends ServicioBase {
                 }
                 return new Siguiente(null, t, o.getTexto());
             }
+            // La opción lleva a otra pregunta del árbol.
             if (o.getIdPreguntaSiguiente() != null) {
                 return new Siguiente(preguntaDAO.buscarPorId(cn, o.getIdPreguntaSiguiente()), null, o.getTexto());
             }

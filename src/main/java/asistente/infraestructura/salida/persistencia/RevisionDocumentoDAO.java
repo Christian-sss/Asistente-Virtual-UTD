@@ -23,6 +23,7 @@ import java.util.List;
 public class RevisionDocumentoDAO implements RevisionDocumentoRepositorio {
 
     public int registrar(Connection cn, RevisionDocumento r) throws SQLException {
+        // RF-06: guarda los datos del archivo, el token de la sesión y la fecha en que vence.
         String sql = "INSERT INTO revision_documento (id_tramite, token_sesion, nombre_original, nombre_archivo_uuid, tipo_mime, "
                 + "tamano_bytes, numero_paginas, fecha_carga, fecha_expiracion, estado, id_requisito) VALUES (?,?,?,?,?,?,?,?,?,?,?)";
         try (PreparedStatement ps = cn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -54,6 +55,7 @@ public class RevisionDocumentoDAO implements RevisionDocumentoRepositorio {
     }
 
     public void guardarResultados(Connection cn, int idRevision, List<ResultadoCriterio> resultados) throws SQLException {
+        // RF-07: un registro por cada criterio revisado.
         String sql = "INSERT INTO resultado_criterio (id_revision, id_regla, criterio, tipo, resultado, detalle) VALUES (?,?,?,?,?,?)";
         try (PreparedStatement ps = cn.prepareStatement(sql)) {
             for (ResultadoCriterio r : resultados) {
@@ -75,6 +77,7 @@ public class RevisionDocumentoDAO implements RevisionDocumentoRepositorio {
 
     /** La revisión solo se entrega a la sesión que cargó el documento. */
     public RevisionDocumento buscar(Connection cn, int idRevision, String token) throws SQLException {
+        // Solo la misma sesión y solo si no ha vencido (RN-06).
         String sql = "SELECT r.*, t.nombre AS tramite, q.descripcion AS requisito FROM revision_documento r "
                 + "JOIN tramite t USING (id_tramite) LEFT JOIN requisito q ON q.id_requisito = r.id_requisito "
                 + "WHERE r.id_revision = ? AND r.token_sesion = ? AND r.fecha_expiracion > now()";
@@ -95,6 +98,7 @@ public class RevisionDocumentoDAO implements RevisionDocumentoRepositorio {
 
     public List<ResultadoCriterio> listarResultados(Connection cn, int idRevision) throws SQLException {
         List<ResultadoCriterio> l = new ArrayList<>();
+        // Orden del reporte: básicos, datos obligatorios y confirmaciones.
         String sql = "SELECT * FROM resultado_criterio WHERE id_revision = ? ORDER BY "
                 + "CASE tipo WHEN 'BASICO' THEN 0 WHEN 'DATO_OBLIGATORIO' THEN 1 ELSE 2 END, id_resultado";
         try (PreparedStatement ps = cn.prepareStatement(sql)) {
@@ -138,6 +142,7 @@ public class RevisionDocumentoDAO implements RevisionDocumentoRepositorio {
 
     public List<RevisionDocumento> buscarVencidas(Connection cn, LocalDateTime ahora) throws SQLException {
         List<RevisionDocumento> l = new ArrayList<>();
+        // RN-05: revisiones que ya cumplieron su plazo de 24 horas.
         String sql = "SELECT r.*, '' AS tramite FROM revision_documento r WHERE r.fecha_expiracion <= ?";
         try (PreparedStatement ps = cn.prepareStatement(sql)) {
             ps.setTimestamp(1, Timestamp.valueOf(ahora));

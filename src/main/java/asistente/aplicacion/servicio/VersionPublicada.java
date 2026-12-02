@@ -25,6 +25,7 @@ final class VersionPublicada {
 
     static byte[] serializar(Tramite t) {
         try (ByteArrayOutputStream b = new ByteArrayOutputStream(); ObjectOutputStream out = new ObjectOutputStream(b)) {
+            // Convierte el trámite completo en bytes para guardarlo en la base de datos.
             out.writeObject(t);
             out.flush();
             return b.toByteArray();
@@ -39,6 +40,7 @@ final class VersionPublicada {
             return null;
         }
         try (ObjectInputStream in = new LectorCompatible(new ByteArrayInputStream(datos))) {
+            // El filtro solo deja leer clases del proyecto y de Java, por seguridad.
             in.setObjectInputFilter(FILTRO);
             return (Tramite) in.readObject();
         } catch (IOException | ClassNotFoundException | ClassCastException e) {

@@ -23,6 +23,7 @@ public class ClamAvCliente {
             s.connect(new InetSocketAddress(Configuracion.clamavHost(), Configuracion.clamavPuerto()), 1500);
             s.setSoTimeout(20000);
             DataOutputStream out = new DataOutputStream(s.getOutputStream());
+            // Envía el archivo a clamd por partes de 8 KB (protocolo INSTREAM).
             out.write("zINSTREAM\0".getBytes(StandardCharsets.US_ASCII));
             for (int i = 0; i < contenido.length; i += BLOQUE) {
                 int n = Math.min(BLOQUE, contenido.length - i);
@@ -33,8 +34,10 @@ public class ClamAvCliente {
             out.flush();
             InputStream in = s.getInputStream();
             String respuesta = new String(in.readAllBytes(), StandardCharsets.US_ASCII).trim();
+            // clamd responde "OK" si el archivo está limpio.
             return respuesta.endsWith("OK") ? Resultado.LIMPIO : Resultado.INFECTADO;
         } catch (IOException e) {
+            // Si no hay conexión con ClamAV, el análisis queda como no disponible.
             return Resultado.NO_DISPONIBLE;
         }
     }

@@ -26,13 +26,16 @@ public class EvaluadorReglas {
             r.setIdRegla(regla.getId());
             r.setCriterio(regla.getCriterio());
             r.setTipo(regla.getTipo());
+            // Firmas, sellos y anexos no se pueden leer: los confirma el usuario.
             if ("CONFIRMACION_ASISTIDA".equals(regla.getTipo())) {
                 r.setResultado("NO_VERIFICABLE");
                 r.setDetalle("Pendiente de su confirmación: el sistema no verifica firmas, sellos ni anexos.");
             } else if (!legible) {
                 r.setResultado("NO_VERIFICABLE");
+                // Sin texto legible no se puede afirmar que cumple.
                 r.setDetalle("No se pudo leer el texto (imagen o documento escaneado). Verifíquelo manualmente.");
             } else {
+                // Busca en el texto lo que pide la regla (expresión regular).
                 evaluarExpresion(regla, texto, r);
             }
             resultados.add(r);
@@ -44,6 +47,7 @@ public class EvaluadorReglas {
         try {
             // UNICODE_CASE para que (?i) también reconozca tildes en mayúsculas (ACADÉMICOS).
             Matcher m = Pattern.compile(regla.getExpresion(), Pattern.UNICODE_CASE).matcher(texto);
+            // Si lo encuentra, cumple y muestra el dato parcialmente oculto.
             if (m.find()) {
                 r.setResultado("CUMPLE");
                 r.setDetalle("Se encontró: «" + enmascarar(m.group()) + "».");
@@ -63,6 +67,7 @@ public class EvaluadorReglas {
         if (v.length() > 60) {
             v = v.substring(0, 60) + "…";
         }
+        // DNI: deja visibles solo los 2 primeros y los 2 últimos dígitos.
         if (v.matches("\\d{8}")) {
             return v.substring(0, 2) + "****" + v.substring(6);
         }
@@ -77,6 +82,7 @@ public class EvaluadorReglas {
     public static String estadoGeneral(List<ResultadoCriterio> resultados) {
         boolean noVerificable = false;
         for (ResultadoCriterio r : resultados) {
+            // Basta un criterio observado para que todo el documento quede observado.
             if ("OBSERVADO".equals(r.getResultado())) {
                 return "OBSERVADO";
             }

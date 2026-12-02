@@ -40,7 +40,9 @@ public class UbicacionServlet extends ServletBase {
         Integer idTramite = entero(req, "tramite");
         Tramite t = idTramite == null ? null : orientacion.obtenerTramitePublicado(idTramite);
         switch (req.getServletPath()) {
+            // JSON que Leaflet usa para dibujar las oficinas en el mapa.
             case "/ubicacion/puntos" -> json(resp, Json.de(puntos(req, t)));
+            // JSON con los canales digitales de una dependencia.
             case "/ubicacion/canales" -> {
                 Integer dep = entero(req, "dependencia");
                 List<Map<String, Object>> l = new ArrayList<>();
@@ -49,6 +51,7 @@ public class UbicacionServlet extends ServletBase {
                 }
                 json(resp, Json.de(l));
             }
+            // Página del mapa: se registra la consulta y se cargan los filtros.
             default -> {
                 Integer dep = entero(req, "dependencia");
                 estadistica.registrar("UBICACION", t == null ? null : t.getId(), dep);
@@ -64,12 +67,14 @@ public class UbicacionServlet extends ServletBase {
     private Map<String, Object> puntos(HttpServletRequest req, Tramite t) {
         Map<String, Object> r = new LinkedHashMap<>();
         Map<String, Object> mapa = new LinkedHashMap<>();
+        // Centro y zoom inicial del mapa del campus.
         mapa.put("lat", ServicioUbicacion.Mapa.CENTRO_LAT);
         mapa.put("lon", ServicioUbicacion.Mapa.CENTRO_LON);
         mapa.put("zoom", ServicioUbicacion.Mapa.ZOOM);
         mapa.put("campus", req.getContextPath() + "/recursos/datos/campus-unjbg.geojson");
         r.put("mapa", mapa);
         List<Map<String, Object>> puntos = new ArrayList<>();
+        // Cada punto de atención se convierte en un marcador con sus datos.
         for (Dependencia d : servicio.dependencias()) {
             for (PuntoAtencion p : d.getPuntos()) {
                 Map<String, Object> m = new LinkedHashMap<>();
@@ -92,6 +97,7 @@ public class UbicacionServlet extends ServletBase {
         }
         r.put("puntos", puntos);
         List<Map<String, Object>> secuencia = new ArrayList<>();
+        // Secuencia de visita: oficinas en el orden de los pasos, sin repetir la misma seguida.
         if (t != null) {
             r.put("tramite", t.getNombre());
             int orden = 0;
@@ -108,6 +114,7 @@ public class UbicacionServlet extends ServletBase {
                 m.put("descripcion", p.getDescripcion());
                 secuencia.add(m);
             }
+            // Si los pasos no tienen oficina, se usa la oficina principal del trámite.
             if (secuencia.isEmpty() && t.getPunto() != null) {
                 Map<String, Object> m = new LinkedHashMap<>();
                 m.put("orden", 1);

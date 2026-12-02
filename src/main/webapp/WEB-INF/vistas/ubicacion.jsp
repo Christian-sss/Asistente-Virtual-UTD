@@ -1,4 +1,5 @@
 <%@ page pageEncoding="UTF-8" %>
+<%-- RF-09: mapa del campus con las oficinas y los canales digitales de cada dependencia. --%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="titulo" value="Ubicación y canales"/>
 <c:set var="menu" value="ubicacion"/>
@@ -42,6 +43,7 @@
     </c:if>
 
     <div class="card tarjeta mb-4">
+        <%-- plano.js lee data-url y pide los puntos en JSON para dibujarlos con Leaflet. --%>
         <div id="plano" class="plano-campus" data-url="${ctx}/ubicacion/puntos${empty tramite ? '' : '?tramite='+=tramite.id}"
              role="application" aria-label="Mapa del campus"></div>
     </div>

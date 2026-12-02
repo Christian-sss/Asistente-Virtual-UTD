@@ -23,6 +23,7 @@ public class AdminUsuarioServlet extends ServletBase {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        // Lista de usuarios y, si se pidió, el usuario a editar o uno nuevo.
         req.setAttribute("usuarios", servicio.listar());
         Integer id = entero(req, "id");
         if (id != null) {
@@ -42,6 +43,7 @@ public class AdminUsuarioServlet extends ServletBase {
         Integer id = entero(req, "id");
         try {
             switch (accion == null ? "" : accion) {
+                // Sin id se registra un usuario nuevo; con id se actualizan sus datos y rol.
                 case "guardar" -> {
                     UsuarioAdministrativo u = new UsuarioAdministrativo();
                     u.setNombreCompleto(texto(req, "nombreCompleto"));
@@ -56,10 +58,12 @@ public class AdminUsuarioServlet extends ServletBase {
                         mensaje(req, "success", "Datos del usuario actualizados.");
                     }
                 }
+                // No se elimina al usuario: solo se activa o desactiva (RN-15).
                 case "activar", "desactivar" -> {
                     servicio.cambiarActivo(actor, enteroObligatorio(req, "id"), "activar".equals(accion));
                     mensaje(req, "success", "activar".equals(accion) ? "Usuario activado." : "Usuario desactivado; ya no podrá ingresar al panel.");
                 }
+                // Asigna una contraseña temporal que el usuario cambiará al ingresar.
                 case "contrasena" -> {
                     servicio.restablecerContrasena(actor, enteroObligatorio(req, "id"), req.getParameter("contrasena"));
                     mensaje(req, "success", "Contraseña temporal asignada.");

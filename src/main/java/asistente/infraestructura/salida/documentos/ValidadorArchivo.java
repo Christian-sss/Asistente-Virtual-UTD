@@ -34,6 +34,7 @@ public class ValidadorArchivo implements ValidadorArchivoPuerto {
 
     public Validacion validar(String nombre, byte[] contenido) {
         List<ResultadoCriterio> criterios = new ArrayList<>();
+        // 1) Extensión: solo PDF, JPG o PNG.
         String ext = nombre.contains(".") ? nombre.substring(nombre.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT) : "";
         if (!EXTENSIONES.contains(ext)) {
             throw new ReglaNegocioException("Formato no permitido (." + ext + "). Solo se aceptan archivos PDF, JPG o PNG.");
@@ -41,9 +42,11 @@ public class ValidadorArchivo implements ValidadorArchivoPuerto {
         if (contenido.length == 0) {
             throw new ReglaNegocioException("El archivo está vacío.");
         }
+        // 2) Tamaño máximo de 10 MB.
         if (contenido.length > TAMANO_MAXIMO) {
             throw new ReglaNegocioException("El archivo supera el tamaño máximo de 10 MB.");
         }
+        // 3) Tika mira el contenido real, no solo la extensión (evita archivos renombrados).
         String mime = tika.detect(contenido, nombre);
         if (!MIMES.contains(mime)) {
             throw new ReglaNegocioException("El contenido real del archivo (" + mime + ") no corresponde a un PDF, JPG o PNG.");
@@ -58,6 +61,7 @@ public class ValidadorArchivo implements ValidadorArchivoPuerto {
                 : String.format(Locale.US, "Tamaño: %.0f KB.", Math.ceil(contenido.length / 1024.0))));
 
         Integer paginas = null;
+        // 4) En PDF: que no tenga contraseña, que se pueda abrir y que tenga máximo 20 páginas.
         if (pdf) {
             try (PDDocument d = Loader.loadPDF(contenido)) {
                 if (d.isEncrypted()) {
@@ -73,11 +77,13 @@ public class ValidadorArchivo implements ValidadorArchivoPuerto {
             criterios.add(basico("Máximo 20 páginas", "CUMPLE", "Páginas: " + paginas + "."));
         }
 
+        // 5) Antivirus: si está infectado se rechaza.
         ClamAvCliente.Resultado av = antivirus.analizar(contenido);
         if (av == ClamAvCliente.Resultado.INFECTADO) {
             throw new ReglaNegocioException("El antivirus detectó contenido malicioso. El archivo fue rechazado y eliminado.");
         }
         if (av == ClamAvCliente.Resultado.NO_DISPONIBLE) {
+            // Sin ClamAV: se rechaza o se marca como no verificable, según la configuración.
             if (Configuracion.clamavObligatorio()) {
                 throw new ReglaNegocioException("El servicio antivirus no está disponible. Intente más tarde.");
             }

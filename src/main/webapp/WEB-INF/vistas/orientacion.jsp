@@ -1,4 +1,5 @@
 <%@ page pageEncoding="UTF-8" %>
+<%-- RF-04: muestra una pregunta guiada y sus opciones. --%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="titulo" value="Orientación guiada"/>
 <c:set var="menu" value="orientacion"/>
@@ -26,6 +27,7 @@
     <div class="card tarjeta">
         <div class="card-body p-4">
             <h2 class="h4 mb-4"><c:out value="${pregunta.texto}"/></h2>
+            <%-- Envía la opción elegida; el servidor decide la siguiente pregunta o el trámite. --%>
             <form method="post" action="${ctx}/orientacion">
                 <input type="hidden" name="_csrf" value="${csrf}">
                 <input type="hidden" name="pregunta" value="${pregunta.id}">

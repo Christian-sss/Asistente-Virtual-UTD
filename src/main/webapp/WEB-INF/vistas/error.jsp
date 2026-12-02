@@ -1,4 +1,5 @@
 <%@ page pageEncoding="UTF-8" isErrorPage="true" %>
+<%-- Página de error amigable (404, 403, 500) sin mostrar detalles técnicos. --%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="titulo" value="Aviso"/>
 <c:set var="codigo" value="${requestScope['jakarta.servlet.error.status_code']}"/>

@@ -1,4 +1,5 @@
 <%@ page pageEncoding="UTF-8" %>
+<%-- RF-07: reporte de conformidad con el resultado de cada criterio. --%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="titulo" value="Reporte de conformidad"/>
 <c:set var="menu" value="revision"/>
@@ -75,6 +76,7 @@
             <div class="card-body">
                 <h2 class="h5 titulo-seccion"><i class="bi bi-hand-index"></i> Confirmación asistida</h2>
                 <p class="small text-secondary">El sistema no verifica firmas, sellos ni anexos. Marque lo que ya tiene listo:</p>
+                <%-- Confirmación asistida: el usuario marca la firma, fotos o anexos que sí tiene. --%>
                 <form method="post" action="${ctx}/revision/confirmacion">
                     <input type="hidden" name="_csrf" value="${csrf}">
                     <input type="hidden" name="revision" value="${revision.id}">

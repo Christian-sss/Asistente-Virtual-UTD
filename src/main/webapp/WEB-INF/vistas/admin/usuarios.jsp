@@ -1,4 +1,5 @@
 <%@ page pageEncoding="UTF-8" %>
+<%-- RF-02: gestión de usuarios y roles (registrar, editar, activar o desactivar). --%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="titulo" value="Usuarios"/>
 <c:set var="menu" value="admin"/>

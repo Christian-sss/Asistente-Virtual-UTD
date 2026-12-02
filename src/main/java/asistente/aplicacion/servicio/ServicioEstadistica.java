@@ -42,12 +42,14 @@ public class ServicioEstadistica extends ServicioBase {
                 return null;
             });
         } catch (RuntimeException e) {
+            // Si falla el conteo, el usuario igual recibe su respuesta.
             LOG.log(Level.FINE, "No se pudo registrar la consulta", e);
         }
     }
 
     // ------------------------------------------------------------------ retroalimentación (RF-11)
     public void enviarRetroalimentacion(Integer idTramite, String tipo, String comentario) {
+        // RF-11: el usuario indica qué dato está mal y lo describe.
         if (tipo == null || !TIPOS_RETRO.contains(tipo)) {
             throw new ReglaNegocioException("Seleccione qué información es inexacta.");
         }
@@ -57,6 +59,7 @@ public class ServicioEstadistica extends ServicioBase {
         Retroalimentacion r = new Retroalimentacion();
         r.setIdTramite(idTramite);
         r.setTipo(tipo);
+        // Antes de guardar se ocultan DNI, correos y teléfonos.
         r.setComentario(anonimizar(comentario.strip()));
         enTransaccion(cn -> {
             dao.registrarRetroalimentacion(cn, r);
@@ -93,6 +96,7 @@ public class ServicioEstadistica extends ServicioBase {
         if (desde.isAfter(hasta)) {
             throw new ReglaNegocioException("La fecha inicial no puede ser posterior a la final.");
         }
+        // RF-16: cada tipo de reporte tiene su propia consulta agrupada por periodo.
         return consultar(cn -> switch (tipo) {
             case "servicios" -> dao.consultasPorServicio(cn, desde, hasta);
             case "observaciones" -> dao.observacionesFrecuentes(cn, desde, hasta);
@@ -112,6 +116,7 @@ public class ServicioEstadistica extends ServicioBase {
 
     /** CSV con separador punto y coma y BOM UTF-8, para abrirse directamente en Excel en español. */
     public static String aCsv(Reporte r) {
+        // Empieza con BOM para que Excel lea bien las tildes.
         StringBuilder sb = new StringBuilder("﻿");
         sb.append(linea(r.columnas()));
         for (List<String> fila : r.filas()) {
@@ -131,6 +136,7 @@ public class ServicioEstadistica extends ServicioBase {
             if (!v.isEmpty() && "=+-@".indexOf(v.charAt(0)) >= 0 && !v.matches("-?\\d+([.,]\\d+)?")) {
                 v = "'" + v;
             }
+            // Cada valor va entre comillas; los saltos de línea se reemplazan.
             sb.append('"').append(v.replace("\"", "\"\"").replace("\r", " ").replace("\n", " ")).append('"');
         }
         return sb.append("\r\n").toString();

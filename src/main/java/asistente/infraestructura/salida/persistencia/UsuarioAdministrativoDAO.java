@@ -19,6 +19,7 @@ import java.util.List;
 public class UsuarioAdministrativoDAO implements UsuarioAdministrativoRepositorio {
 
     public UsuarioAdministrativo buscarPorUsuario(Connection cn, String usuario) throws SQLException {
+        // RF-01: trae el usuario con el nombre de su rol. El ? evita la inyección SQL.
         String sql = "SELECT u.*, r.nombre AS rol FROM usuario_administrativo u JOIN rol r USING (id_rol) WHERE u.usuario = ?";
         try (PreparedStatement ps = cn.prepareStatement(sql)) {
             ps.setString(1, usuario);
@@ -64,6 +65,7 @@ public class UsuarioAdministrativoDAO implements UsuarioAdministrativoRepositori
     }
 
     public int insertar(Connection cn, UsuarioAdministrativo u, String hash) throws SQLException {
+        // RF-02: el rol se guarda buscando su id por nombre; todo usuario nuevo inicia activo.
         String sql = "INSERT INTO usuario_administrativo (id_rol, usuario, nombre_completo, hash_contrasena, activo) "
                 + "VALUES ((SELECT id_rol FROM rol WHERE nombre = ?), ?, ?, ?, TRUE)";
         try (PreparedStatement ps = cn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -100,6 +102,7 @@ public class UsuarioAdministrativoDAO implements UsuarioAdministrativoRepositori
     }
 
     public int contarAdministradoresActivos(Connection cn) throws SQLException {
+        // Cuenta administradores activos para no dejar el panel sin administrador.
         String sql = "SELECT count(*) FROM usuario_administrativo u JOIN rol r USING (id_rol) "
                 + "WHERE u.activo AND r.nombre = 'ADMIN_CONTENIDOS'";
         try (PreparedStatement ps = cn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {

@@ -21,6 +21,7 @@ public class BitacoraDAO implements BitacoraRepositorio {
     /** Se invoca con la misma conexión (transacción) que realiza el cambio. */
     public void insertar(Connection cn, Integer idUsuario, String entidad, String accion,
                          String valorAnterior, String valorNuevo) throws SQLException {
+        // Quién hizo qué, sobre qué dato, y cómo estaba antes y después.
         String sql = "INSERT INTO bitacora_cambios (id_usuario, entidad, accion, valor_anterior, valor_nuevo) VALUES (?,?,?,?,?)";
         try (PreparedStatement ps = cn.prepareStatement(sql)) {
             if (idUsuario == null) {

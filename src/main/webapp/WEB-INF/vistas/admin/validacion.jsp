@@ -1,4 +1,5 @@
 <%@ page pageEncoding="UTF-8" %>
+<%-- RF-15: el personal de la UTD compara la versión nueva con la publicada y aprueba o devuelve. --%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="titulo" value="Validación de contenidos"/>
 <c:set var="menu" value="admin"/>

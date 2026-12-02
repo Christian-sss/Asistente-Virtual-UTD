@@ -1,4 +1,5 @@
 <%@ page pageEncoding="UTF-8" %>
+<%-- RF-05: hoja de ruta del trámite (pasos, requisitos con su norma, oficina y botón de PDF). --%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="titulo" value="${tramite.nombre}"/>
 <c:set var="menu" value="tramites"/>

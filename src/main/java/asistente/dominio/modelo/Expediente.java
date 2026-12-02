@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Expediente presentado en la mesa de partes de la UTD y sus movimientos (seguimiento, RF-10).
+ * Expediente presentado en la mesa de partes de la UTD y sus movimientos (seguimiento, RF-17).
  * El número lo asigna la UTD; el sistema no lo genera (RN-16).
  */
 public class Expediente {

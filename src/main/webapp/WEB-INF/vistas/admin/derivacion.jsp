@@ -1,4 +1,5 @@
 <%@ page pageEncoding="UTF-8" %>
+<%-- RF-14: reglas de derivación (tema, palabras clave y dependencia). --%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="titulo" value="Reglas de derivación"/>
 <c:set var="menu" value="admin"/>

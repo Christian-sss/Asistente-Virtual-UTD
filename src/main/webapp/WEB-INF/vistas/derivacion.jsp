@@ -1,4 +1,5 @@
 <%@ page pageEncoding="UTF-8" %>
+<%-- RF-10: cargo y expediente, derivación por palabras clave; RF-17: seguimiento; RF-11: retroalimentación. --%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="titulo" value="Cargo, expediente y derivación"/>
 <c:set var="menu" value="derivacion"/>
@@ -32,6 +33,7 @@
                     <h2 class="h5 titulo-seccion"><i class="bi bi-signpost-split"></i> Seguimiento de tu expediente</h2>
                     <p class="mb-2">La UTD asigna a cada trámite un <strong>número de expediente de siete dígitos</strong>, que figura en tu cargo.
                         Ingrésalo junto con tu DNI para ver en qué oficina está tu trámite.</p>
+                    <%-- RF-17: va por POST para que el DNI no aparezca en la URL. --%>
                     <form class="row g-2 align-items-end" method="post" action="${ctx}/derivacion#seguimiento" autocomplete="off">
                         <input type="hidden" name="_csrf" value="${csrf}">
                         <div class="col-sm-5">
@@ -112,6 +114,7 @@
                 <div class="card-body">
                     <h2 class="h5 titulo-seccion"><i class="bi bi-compass"></i> ¿A qué oficina debo ir?</h2>
                     <p class="small text-secondary">Describe tu consulta con tus palabras y te indicamos la dependencia competente.</p>
+                    <%-- RF-10: el usuario escribe su consulta y se le indica la dependencia que la atiende. --%>
                     <form method="get" action="${ctx}/derivacion#derivar">
                         <textarea class="form-control mb-2" name="consulta" rows="3" maxlength="300" required
                                   placeholder="Ej.: quiero saber mis notas del semestre pasado"><c:out value="${consulta}"/></textarea>

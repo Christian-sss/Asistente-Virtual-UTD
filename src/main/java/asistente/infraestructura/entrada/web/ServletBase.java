@@ -35,10 +35,12 @@ public abstract class ServletBase extends HttpServlet {
 
     protected void vista(HttpServletRequest req, HttpServletResponse resp, String nombre)
             throws ServletException, IOException {
+        // Muestra la página JSP de WEB-INF/vistas con el nombre indicado.
         req.getRequestDispatcher("/WEB-INF/vistas/" + nombre + ".jsp").forward(req, resp);
     }
 
     protected void redirigir(HttpServletRequest req, HttpServletResponse resp, String ruta) throws IOException {
+        // Redirige después de guardar, para no repetir el envío al recargar.
         resp.sendRedirect(req.getContextPath() + ruta);
     }
 
@@ -48,6 +50,7 @@ public abstract class ServletBase extends HttpServlet {
             return null;
         }
         try {
+            // Convierte el texto a número; si está mal escrito devuelve null.
             return Integer.valueOf(v.trim());
         } catch (NumberFormatException e) {
             return null;
@@ -76,6 +79,7 @@ public abstract class ServletBase extends HttpServlet {
 
     protected String texto(HttpServletRequest req, String nombre) {
         String v = req.getParameter(nombre);
+        // Texto sin espacios sobrantes; vacío se convierte en null.
         return v == null || v.isBlank() ? null : v.trim();
     }
 
@@ -105,6 +109,7 @@ public abstract class ServletBase extends HttpServlet {
     static boolean csrfValido(HttpServletRequest req) {
         HttpSession s = req.getSession(false);
         String esperado = s == null ? null : (String) s.getAttribute(CSRF);
+        // El token del formulario debe ser igual al guardado en la sesión.
         return esperado != null && esperado.equals(req.getParameter("_csrf"));
     }
 

@@ -25,14 +25,17 @@ public class ServicioNormativa extends ServicioBase {
     }
 
     public List<Normativa> buscar(String texto, Integer idTramite, String tipo) {
+        // Cualquiera de los tres filtros puede ir vacío.
         return consultar(cn -> dao.buscar(cn, texto, idTramite, tipo));
     }
 
     public List<String> tipos() {
+        // Tipos de documento normativo para el filtro (ley, reglamento, resolución...).
         return consultar(dao::listarTipos);
     }
 
     public Normativa detalle(int id) {
+        // Norma con sus artículos y los requisitos que sustenta.
         return consultar(cn -> dao.buscarPorId(cn, id));
     }
 }

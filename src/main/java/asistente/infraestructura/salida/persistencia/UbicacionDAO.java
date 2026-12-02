@@ -35,6 +35,7 @@ public class UbicacionDAO implements UbicacionRepositorio {
     /** Dependencias con sus puntos de atención y canales digitales. */
     public List<Dependencia> listarDependencias(Connection cn) throws SQLException {
         Map<Integer, Dependencia> mapa = new LinkedHashMap<>();
+        // RF-09: cada dependencia se carga con sus oficinas y canales digitales.
         try (PreparedStatement ps = cn.prepareStatement("SELECT * FROM dependencia ORDER BY nombre");
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
@@ -111,6 +112,7 @@ public class UbicacionDAO implements UbicacionRepositorio {
 
     // ------------------------------------------------------------------ puntos de atención
     public int guardarPunto(Connection cn, PuntoAtencion p) throws SQLException {
+        // RF-14: id 0 = INSERT (nuevo); otro id = UPDATE. Ambos actualizan la fecha de verificación.
         String sql = p.getId() == 0
                 ? "INSERT INTO punto_atencion (id_dependencia, nombre, sede, direccion, horario, telefono, correo, referencia, "
                   + "latitud, longitud, fecha_ultima_verificacion) VALUES (?,?,?,?,?,?,?,?,?,?, CURRENT_DATE)"
@@ -147,6 +149,7 @@ public class UbicacionDAO implements UbicacionRepositorio {
 
     // ------------------------------------------------------------------ canales digitales
     public List<CanalDigital> listarCanales(Connection cn, Integer idDependencia) throws SQLException {
+        // Sin dependencia se listan todos los canales.
         String sql = "SELECT c.*, d.nombre AS dependencia FROM canal_digital c JOIN dependencia d USING (id_dependencia) "
                 + (idDependencia == null ? "" : "WHERE c.id_dependencia = ? ") + "ORDER BY d.nombre, c.tipo, c.nombre";
         List<CanalDigital> l = new ArrayList<>();
@@ -197,6 +200,7 @@ public class UbicacionDAO implements UbicacionRepositorio {
 
     // ------------------------------------------------------------------ reglas de derivación
     public List<ReglaDerivacion> listarReglas(Connection cn, boolean soloActivas) throws SQLException {
+        // RF-10: la derivación usa solo las reglas activas; el panel las ve todas.
         String sql = "SELECT r.*, d.nombre AS dependencia FROM regla_derivacion r JOIN dependencia d USING (id_dependencia) "
                 + (soloActivas ? "WHERE r.activa " : "") + "ORDER BY d.nombre, r.tema";
         List<ReglaDerivacion> l = new ArrayList<>();

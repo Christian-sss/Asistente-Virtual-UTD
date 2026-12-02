@@ -50,6 +50,7 @@ public class TramiteDAO implements TramiteRepositorio {
 
     /** Trámites visibles al público (con una versión publicada), filtrados por texto y categoría. */
     public List<Tramite> buscarPublicados(Connection cn, String texto, Integer idCategoria) throws SQLException {
+        // RF-03: arma la consulta según los filtros que llegaron.
         StringBuilder sql = new StringBuilder(SELECT_TRAMITE + "WHERE t.publicado ");
         List<Object> params = new ArrayList<>();
         if (texto != null && !texto.isBlank()) {
@@ -66,6 +67,7 @@ public class TramiteDAO implements TramiteRepositorio {
         sql.append("ORDER BY c.orden, t.nombre");
         try (PreparedStatement ps = cn.prepareStatement(sql.toString())) {
             for (int i = 0; i < params.size(); i++) {
+                // Los valores van como parámetros (?), nunca pegados al SQL.
                 ps.setObject(i + 1, params.get(i));
             }
             return mapearLista(ps);
@@ -92,6 +94,7 @@ public class TramiteDAO implements TramiteRepositorio {
         if (t.getIdPunto() != null) {
             t.setPunto(buscarPunto(cn, t.getIdPunto()));
         }
+        // Completa el trámite con sus pasos y requisitos para la hoja de ruta (RF-05).
         t.setPasos(listarPasos(cn, id));
         t.setRequisitos(listarRequisitos(cn, id));
         return t;
@@ -202,6 +205,7 @@ public class TramiteDAO implements TramiteRepositorio {
 
     // ------------------------------------------------------------------ escritura
     public int insertar(Connection cn, Tramite t) throws SQLException {
+        // Todo trámite nuevo nace PENDIENTE de validación.
         String sql = "INSERT INTO tramite (id_categoria, id_punto, codigo, codigo_tupa, nombre, descripcion, dirigido_a, "
                 + "derecho_pago, detalle_pago, plazo_referencial, calificacion, estado_contenido, fecha_ultima_verificacion) "
                 + "VALUES (?,?,?,?,?,?,?,?,?,?,?, 'PENDIENTE', CURRENT_DATE)";
@@ -274,6 +278,7 @@ public class TramiteDAO implements TramiteRepositorio {
     }
 
     public void aprobar(Connection cn, int idTramite, byte[] version) throws SQLException {
+        // RF-15: publica el trámite y guarda la copia aprobada.
         try (PreparedStatement ps = cn.prepareStatement("UPDATE tramite SET estado_contenido = 'PUBLICADO', publicado = TRUE, "
                 + "version_publicada = ?, fecha_publicacion = now(), observacion_validacion = NULL WHERE id_tramite = ?")) {
             ps.setBytes(1, version);
@@ -282,6 +287,7 @@ public class TramiteDAO implements TramiteRepositorio {
         }
     }
 
+    // RF-15: devuelve el trámite con la observación del personal UTD.
     public void devolver(Connection cn, int idTramite, String observacion) throws SQLException {
         try (PreparedStatement ps = cn.prepareStatement(
                 "UPDATE tramite SET estado_contenido = 'DEVUELTO', observacion_validacion = ? WHERE id_tramite = ?")) {
@@ -351,6 +357,7 @@ public class TramiteDAO implements TramiteRepositorio {
     }
 
     public void insertarPaso(Connection cn, Paso p) throws SQLException {
+        // El paso nuevo se coloca al final (último orden + 1).
         String sql = "INSERT INTO paso (id_tramite, orden, descripcion, es_pago_previo, id_punto) VALUES (?, "
                 + "(SELECT coalesce(max(orden), 0) + 1 FROM paso WHERE id_tramite = ?), ?, ?, ?)";
         try (PreparedStatement ps = cn.prepareStatement(sql)) {
@@ -423,6 +430,7 @@ public class TramiteDAO implements TramiteRepositorio {
         }
     }
 
+    // RF-13: si el vínculo ya existe, no se duplica.
     public void vincularArticulo(Connection cn, int idRequisito, int idArticulo) throws SQLException {
         try (PreparedStatement ps = cn.prepareStatement(
                 "INSERT INTO requisito_articulo (id_requisito, id_articulo) VALUES (?, ?) ON CONFLICT DO NOTHING")) {
@@ -442,6 +450,7 @@ public class TramiteDAO implements TramiteRepositorio {
 
     /** Requisitos obligatorios sin artículo de una norma vigente (impiden publicar). */
     public int contarRequisitosSinSustento(Connection cn, int idTramite) throws SQLException {
+        // RN-10: requisitos obligatorios sin artículo de una norma vigente.
         String sql = "SELECT count(*) FROM requisito r WHERE r.id_tramite = ? AND r.obligatorio AND NOT EXISTS ("
                 + "SELECT 1 FROM requisito_articulo ra JOIN articulo_normativo a USING (id_articulo) "
                 + "JOIN normativa n USING (id_normativa) WHERE ra.id_requisito = r.id_requisito AND n.vigente)";

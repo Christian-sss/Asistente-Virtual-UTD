@@ -42,11 +42,13 @@ public class ServicioUsuarios extends ServicioBase {
 
     public int registrar(UsuarioAdministrativo actor, UsuarioAdministrativo nuevo, String contrasena) {
         validarDatos(nuevo);
+        // Nombre de usuario: 3 a 60 caracteres, sin espacios.
         if (nuevo.getUsuario() == null || !nuevo.getUsuario().matches("[a-zA-Z0-9._-]{3,60}")) {
             throw new ReglaNegocioException("El usuario debe tener de 3 a 60 caracteres: letras, números, punto, guion o guion bajo.");
         }
         validarContrasena(contrasena);
         return enTransaccion(cn -> {
+            // No se permiten dos usuarios con el mismo nombre.
             if (dao.buscarPorUsuario(cn, nuevo.getUsuario()) != null) {
                 throw new ReglaNegocioException("Ya existe un usuario con el nombre «" + nuevo.getUsuario() + "».");
             }
@@ -64,10 +66,12 @@ public class ServicioUsuarios extends ServicioBase {
             if (antes == null) {
                 throw new ReglaNegocioException("El usuario no existe.");
             }
+            // Nadie puede cambiarse su propio rol.
             if (antes.getId() == actor.getId() && !antes.getRol().equals(datos.getRol())) {
                 throw new ReglaNegocioException("No puede cambiar su propio rol.");
             }
             dao.actualizar(cn, datos);
+            // La bitácora guarda cómo estaba antes y cómo quedó.
             bitacora.insertar(cn, actor.getId(), "usuario_administrativo", "EDICION",
                     antes.getUsuario() + ": " + antes.getNombreCompleto() + " (" + antes.getRol() + ")",
                     antes.getUsuario() + ": " + datos.getNombreCompleto() + " (" + datos.getRol() + ")");
@@ -81,9 +85,11 @@ public class ServicioUsuarios extends ServicioBase {
             if (u == null) {
                 throw new ReglaNegocioException("El usuario no existe.");
             }
+            // Evita quedarse sin acceso: no se desactiva la propia cuenta.
             if (!activo && u.getId() == actor.getId()) {
                 throw new ReglaNegocioException("No puede desactivar su propia cuenta.");
             }
+            // Siempre debe quedar al menos un administrador de contenidos activo.
             if (!activo && "ADMIN_CONTENIDOS".equals(u.getRol()) && u.isActivo() && dao.contarAdministradoresActivos(cn) <= 1) {
                 throw new ReglaNegocioException("Debe quedar al menos un administrador de contenidos activo.");
             }

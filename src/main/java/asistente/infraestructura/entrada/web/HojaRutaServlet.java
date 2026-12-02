@@ -25,13 +25,16 @@ public class HojaRutaServlet extends ServletBase {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         Integer id = entero(req, "id");
+        // Solo se muestra la hoja de ruta de un trámite publicado.
         Tramite t = id == null ? null : servicio.obtenerTramitePublicado(id);
         if (t == null) {
             resp.sendError(HttpServletResponse.SC_NOT_FOUND, "El trámite no existe o no está publicado.");
             return;
         }
+        // La misma ruta sirve para verla en pantalla o descargarla en PDF.
         boolean pdf = "/hoja-ruta/pdf".equals(req.getServletPath());
         estadistica.registrar(pdf ? "PDF" : "HOJA_RUTA", t.getId(), null);
+        // Arma el PDF con PDFBox y lo envía como archivo descargable.
         if (pdf) {
             byte[] archivo = new GeneradorHojaRutaPdf().generar(t);
             resp.setContentType("application/pdf");
@@ -40,6 +43,7 @@ public class HojaRutaServlet extends ServletBase {
             resp.getOutputStream().write(archivo);
             return;
         }
+        // Vista en pantalla: pasos, requisitos, aviso referencial y secuencia de oficinas.
         req.setAttribute("tramite", t);
         req.setAttribute("aviso", GeneradorHojaRutaPdf.AVISO_REFERENCIAL);
         req.setAttribute("identificado", req.getParameter("identificado") != null);

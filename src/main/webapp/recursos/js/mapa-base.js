@@ -6,6 +6,7 @@
 var MapaCampus = (function () {
     'use strict';
 
+    // Colores de los marcadores, del contorno del campus y de la ruta.
     var COLOR = {borde: '#072a4f', relleno: '#e0a526', ruta: '#c0392b'};
 
     function crear(contenedor, opciones) {
@@ -31,6 +32,7 @@ var MapaCampus = (function () {
         L.control.scale({imperial: false}).addTo(mapa);
         mapa.setView([opciones.lat, opciones.lon], opciones.zoom);
 
+        // Dibuja el contorno de la Ciudad Universitaria desde un archivo GeoJSON.
         if (opciones.campus) {
             fetch(opciones.campus)
                 .then(function (r) { return r.json(); })
@@ -46,10 +48,12 @@ var MapaCampus = (function () {
         return mapa;
     }
 
+    // Círculo que representa una oficina en el mapa.
     function marcador(latlng) {
         return L.circleMarker(latlng, {radius: 9, color: COLOR.borde, weight: 2, fillColor: COLOR.relleno, fillOpacity: 0.95});
     }
 
+    // Mensaje en lugar del mapa cuando no carga Leaflet (sin internet).
     function sinLeaflet(contenedor, texto) {
         contenedor.innerHTML = '';
         var d = document.createElement('div');

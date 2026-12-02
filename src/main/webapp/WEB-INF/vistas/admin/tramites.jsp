@@ -1,4 +1,5 @@
 <%@ page pageEncoding="UTF-8" %>
+<%-- RF-12: lista de trámites con su estado (publicado, pendiente o devuelto). --%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="titulo" value="Trámites"/>
 <c:set var="menu" value="admin"/>

@@ -9,6 +9,7 @@
     if (!contenedor) {
         return;
     }
+    // Si no cargó Leaflet, se muestra un aviso en vez del mapa.
     if (typeof L === 'undefined' || typeof MapaCampus === 'undefined') {
         if (typeof MapaCampus !== 'undefined') {
             MapaCampus.sinLeaflet(contenedor, 'No se pudo cargar el mapa (sin conexión a internet).');
@@ -27,6 +28,7 @@
         return e;
     }
 
+    // Ventana con los datos de la oficina; textContent evita que se inyecte HTML.
     function popup(p) {
         var d = elemento('div', 'popup-punto');
         d.appendChild(elemento('strong', null, p.nombre));
@@ -51,6 +53,7 @@
         return p && p.lat !== null && p.lon !== null;
     }
 
+    // Pide al servidor los puntos y la secuencia de visita en JSON.
     fetch(urlDatos, {headers: {'Accept': 'application/json'}})
         .then(function (r) { return r.json(); })
         .then(function (datos) {
@@ -60,6 +63,7 @@
 
             var porId = {};
             var todos = [];
+            // Un marcador por cada oficina que tenga coordenadas.
             datos.puntos.forEach(function (p) {
                 porId[p.id] = p;
                 if (!ubicado(p)) { return; }
@@ -70,6 +74,7 @@
             });
 
             var ruta = [];
+            // Marcadores numerados en el orden en que se visitan las oficinas.
             datos.secuencia.forEach(function (s) {
                 var p = porId[s.idPunto];
                 if (!ubicado(p)) { return; }
@@ -78,6 +83,7 @@
                 var icono = L.divIcon({className: 'marcador-secuencia', html: '<span>' + Number(s.orden) + '</span>', iconSize: [30, 30], iconAnchor: [15, 15]});
                 L.marker(ll, {icon: icono, zIndexOffset: 1000}).addTo(mapa).bindPopup(popup(p));
             });
+            // Línea punteada que une las oficinas de la secuencia.
             if (ruta.length > 1) {
                 L.polyline(ruta, {color: MapaCampus.COLOR.ruta, weight: 4, dashArray: '8 8'}).addTo(mapa);
             }
@@ -87,6 +93,7 @@
                 mapa.fitBounds(L.latLngBounds(encuadre).pad(0.2), {maxZoom: 19});
             }
 
+            // Botones "Ver en el mapa": acercan el mapa a esa oficina.
             document.querySelectorAll('[data-ver-punto]').forEach(function (b) {
                 b.addEventListener('click', function () {
                     var m = marcadores[b.getAttribute('data-ver-punto')];

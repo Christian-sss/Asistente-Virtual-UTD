@@ -1,4 +1,5 @@
 <%@ page pageEncoding="UTF-8" %>
+<%-- RF-14: dependencias, puntos de atención (ubicados con clic en el mapa) y canales digitales. --%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="titulo" value="Ubicaciones y canales"/>
 <c:set var="menu" value="admin"/>
@@ -142,6 +143,7 @@
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="${ctx}/recursos/js/mapa-base.js?v=2.4"></script>
 <script>
+    <%-- Al hacer clic en el mapa se llenan la latitud y longitud del formulario resaltado. --%>
     (function () {
         var el = document.getElementById('planoAdmin');
         if (!el) { return; }
@@ -173,6 +175,7 @@
             mapa.fitBounds(L.latLngBounds(ubicados).pad(0.2), {maxZoom: 19});
         }
         var nuevo = null;
+        <%-- Copia las coordenadas del clic con 6 decimales. --%>
         mapa.on('click', function (e) {
             if (!formActivo) { return; }
             formActivo.querySelector('.coord-lat').value = e.latlng.lat.toFixed(6);

@@ -28,12 +28,15 @@ public class ServicioAutenticacion extends ServicioBase {
             return null;
         }
         return enTransaccion(cn -> {
+            // Busca al usuario y compara la contraseña con su hash BCrypt.
             UsuarioAdministrativo u = usuarioDAO.buscarPorUsuario(cn, usuario.trim());
             if (u == null || !u.isActivo() || !BCrypt.checkpw(contrasena, u.getHashContrasena())) {
+                // Los intentos fallidos también quedan en la bitácora.
                 bitacoraDAO.insertar(cn, u == null ? null : u.getId(), "sesion", "ACCESO_FALLIDO", null, usuario.trim());
                 return null;
             }
             bitacoraDAO.insertar(cn, u.getId(), "sesion", "ACCESO", null, u.getUsuario() + " (" + u.getRol() + ")");
+            // El hash no se guarda en la sesión.
             u.setHashContrasena(null);
             return u;
         });
@@ -47,6 +50,7 @@ public class ServicioAutenticacion extends ServicioBase {
     }
 
     public void cambiarContrasena(UsuarioAdministrativo u, String actual, String nueva, String confirmacion) {
+        // Mínimo 8 caracteres, con al menos una letra y un número.
         if (nueva == null || nueva.length() < 8 || !nueva.matches(".*\\d.*") || !nueva.matches(".*[A-Za-z].*")) {
             throw new ReglaNegocioException("La nueva contraseña debe tener al menos 8 caracteres, con letras y números.");
         }
@@ -58,6 +62,7 @@ public class ServicioAutenticacion extends ServicioBase {
             if (actualBD == null || !BCrypt.checkpw(actual == null ? "" : actual, actualBD.getHashContrasena())) {
                 throw new ReglaNegocioException("La contraseña actual no es correcta.");
             }
+            // Se guarda solo el hash de la nueva contraseña, nunca el texto.
             usuarioDAO.actualizarHash(cn, u.getId(), BCrypt.hashpw(nueva, BCrypt.gensalt(10)));
             bitacoraDAO.insertar(cn, u.getId(), "usuario_administrativo", "CAMBIO_CONTRASENA", null, u.getUsuario());
             return null;

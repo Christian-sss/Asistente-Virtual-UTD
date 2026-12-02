@@ -38,7 +38,9 @@ public class ExtractorTexto implements ExtractorTextoPuerto {
         String texto = "";
         if ("application/pdf".equals(tipoMime)) {
             try (PDDocument d = Loader.loadPDF(contenido)) {
+                // PDF con texto: PDFBox lo extrae directamente.
                 texto = new PDFTextStripper().getText(d);
+                // Casi sin texto = PDF escaneado: se intenta leer con OCR.
                 if (texto.strip().length() < EvaluadorReglas.TEXTO_MINIMO && Configuracion.ocrHabilitado()) {
                     String ocr = ocrPdf(d);
                     if (ocr != null) {
@@ -50,6 +52,7 @@ public class ExtractorTexto implements ExtractorTextoPuerto {
             }
             return new Extraccion(texto, false);
         }
+        // JPG o PNG: solo se puede leer con OCR.
         if (Configuracion.ocrHabilitado()) {
             try {
                 BufferedImage img = ImageIO.read(new ByteArrayInputStream(contenido));
@@ -70,6 +73,7 @@ public class ExtractorTexto implements ExtractorTextoPuerto {
         PDFRenderer r = new PDFRenderer(d);
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < d.getNumberOfPages(); i++) {
+            // Convierte cada página en imagen y le aplica OCR.
             String t = ocr(r.renderImageWithDPI(i, DPI_OCR, ImageType.GRAY));
             if (t == null) {
                 return null;
@@ -86,6 +90,7 @@ public class ExtractorTexto implements ExtractorTextoPuerto {
             if (!Configuracion.ocrDatos().isBlank()) {
                 t.setDatapath(Configuracion.ocrDatos());
             }
+            // Idioma del OCR (español) definido en application.properties.
             t.setLanguage(Configuracion.ocrIdioma());
             return t.doOCR(img);
         } catch (Exception | LinkageError e) {

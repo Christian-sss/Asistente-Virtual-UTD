@@ -1,4 +1,5 @@
 <%@ page pageEncoding="UTF-8" %>
+<%-- RF-03: catálogo de trámites con buscador por palabra clave y categoría. --%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="titulo" value="Catálogo de trámites"/>
 <c:set var="menu" value="tramites"/>
@@ -12,6 +13,7 @@
 </div>
 
 <div class="container mt-4">
+    <%-- Usa GET para que la búsqueda quede en la URL y se pueda compartir. --%>
     <form class="row g-2 mb-4" method="get" action="${ctx}/tramites">
         <div class="col-md-6">
             <input class="form-control" type="search" name="q" value="<c:out value='${q}'/>"

@@ -1,4 +1,5 @@
 <%@ page pageEncoding="UTF-8" %>
+<%-- Página de inicio: accesos a los servicios y trámites publicados (RF-03). --%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="titulo" value="Inicio"/>
 <%@ include file="fragmentos/cabecera.jspf" %>

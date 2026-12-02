@@ -27,6 +27,7 @@ public class NormativaServlet extends ServletBase {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        // Detalle de una norma con sus artículos y los requisitos que sustenta.
         if ("/normativa/detalle".equals(req.getServletPath())) {
             Integer id = entero(req, "id");
             Normativa n = id == null ? null : servicio.detalle(id);
@@ -38,6 +39,7 @@ public class NormativaServlet extends ServletBase {
             vista(req, resp, "normativa-detalle");
             return;
         }
+        // Filtros de búsqueda: palabra clave, trámite y tipo de documento.
         String q = texto(req, "q");
         Integer tramite = entero(req, "tramite");
         String tipo = texto(req, "tipo");
@@ -46,7 +48,9 @@ public class NormativaServlet extends ServletBase {
         req.setAttribute("tipoSel", tipo);
         req.setAttribute("tipos", servicio.tipos());
         req.setAttribute("tramites", orientacion.buscarTramites(null, null));
+        // Busca las normas que cumplen los filtros.
         req.setAttribute("normativas", servicio.buscar(q, tramite, tipo));
+        // Solo se cuenta la consulta si el usuario buscó algo.
         if (q != null || tramite != null || tipo != null) {
             estadistica.registrar("NORMATIVA", tramite, null);
         }

@@ -42,6 +42,7 @@ public class AdminNormativaServlet extends ServletBase {
         String accion = req.getParameter("accion");
         try {
             switch (accion == null ? "" : accion) {
+                // RF-13: datos de la norma, vigencia y fuente oficial.
                 case "guardar" -> {
                     Normativa n = new Normativa();
                     n.setId(id == null ? 0 : id);
@@ -56,6 +57,7 @@ public class AdminNormativaServlet extends ServletBase {
                     id = servicio.guardarNormativa(u, n);
                     mensaje(req, "success", "Normativa guardada; se actualizó su fecha de verificación.");
                 }
+                // Agrega un artículo a la norma; luego se puede vincular a requisitos.
                 case "articulo" -> {
                     servicio.agregarArticulo(u, id, texto(req, "numeroArticulo"), texto(req, "contenido"));
                     mensaje(req, "success", "Artículo agregado.");
@@ -69,6 +71,7 @@ public class AdminNormativaServlet extends ServletBase {
         } catch (ReglaNegocioException e) {
             mensaje(req, "danger", e.getMessage());
         } catch (DateTimeParseException e) {
+            // La fecha llega como aaaa-mm-dd desde el formulario.
             mensaje(req, "danger", "La fecha de aprobación no es válida.");
         }
         redirigir(req, resp, "/admin/normativas" + (id == null ? "" : "?id=" + id));

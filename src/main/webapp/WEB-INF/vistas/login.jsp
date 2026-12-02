@@ -1,4 +1,5 @@
 <%@ page pageEncoding="UTF-8" %>
+<%-- RF-01: inicio de sesión del personal administrativo. --%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="titulo" value="Ingreso del personal"/>
 <%@ include file="fragmentos/cabecera.jspf" %>

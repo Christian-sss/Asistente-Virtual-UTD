@@ -19,6 +19,7 @@ public class AlmacenamientoTemporal implements AlmacenamientoTemporalPuerto {
         try {
             Path dir = Configuracion.directorioTemporal();
             Files.createDirectories(dir);
+            // Nombre aleatorio: no se usa el nombre original del archivo.
             String uuid = UUID.randomUUID().toString();
             Files.write(dir.resolve(uuid), contenido);
             return uuid;

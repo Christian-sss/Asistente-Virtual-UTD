@@ -27,12 +27,14 @@ public class AdminTramiteServlet extends ServletBase {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        // Listado de todos los trámites con su estado de publicación.
         if ("/admin/tramites".equals(req.getServletPath())) {
             req.setAttribute("tramites", servicio.listarTramites());
             vista(req, resp, "admin/tramites");
             return;
         }
         Integer id = entero(req, "id");
+        // Sin id se abre el formulario vacío para un trámite nuevo.
         Tramite t = id == null ? new Tramite() : servicio.tramite(id);
         if (t == null) {
             resp.sendError(HttpServletResponse.SC_NOT_FOUND, "El trámite no existe.");
@@ -41,6 +43,7 @@ public class AdminTramiteServlet extends ServletBase {
         req.setAttribute("tramite", t);
         req.setAttribute("categorias", servicio.categorias());
         req.setAttribute("puntos", servicio.puntos());
+        // Reglas y artículos solo existen cuando el trámite ya fue guardado.
         if (id != null) {
             req.setAttribute("reglas", servicio.reglas(id));
             req.setAttribute("articulos", servicio.articulos());
@@ -56,6 +59,7 @@ public class AdminTramiteServlet extends ServletBase {
         String ancla = "";
         try {
             switch (accion == null ? "" : accion) {
+                // RF-12: datos generales del trámite; queda pendiente de validación (RF-15).
                 case "guardar" -> {
                     Tramite t = new Tramite();
                     t.setId(id == null ? 0 : id);
@@ -73,6 +77,7 @@ public class AdminTramiteServlet extends ServletBase {
                     id = servicio.guardarTramite(u, t);
                     mensaje(req, "success", "Datos del trámite guardados. Los cambios quedan pendientes de validación por el personal de la UTD.");
                 }
+                // Quita el trámite de la vista pública.
                 case "retirar" -> {
                     servicio.retirar(u, id);
                     mensaje(req, "success", "Trámite retirado de la publicación. Para volver a publicarlo, el personal de la UTD debe validarlo.");
@@ -82,6 +87,7 @@ public class AdminTramiteServlet extends ServletBase {
                     mensaje(req, "success", "Ubicación del paso actualizada; el cambio queda pendiente de validación.");
                     ancla = "#pasos";
                 }
+                // RF-12: agrega un paso (puede ser de pago previo y tener oficina).
                 case "paso" -> {
                     Paso p = new Paso();
                     p.setIdTramite(id);
@@ -97,6 +103,7 @@ public class AdminTramiteServlet extends ServletBase {
                     mensaje(req, "success", "Paso eliminado.");
                     ancla = "#pasos";
                 }
+                // RF-13: agrega un requisito con el artículo que lo sustenta.
                 case "requisito" -> {
                     Requisito r = new Requisito();
                     r.setIdTramite(id);
@@ -111,6 +118,7 @@ public class AdminTramiteServlet extends ServletBase {
                     mensaje(req, "success", "Requisito eliminado.");
                     ancla = "#requisitos";
                 }
+                // RF-13: une o separa un requisito de un artículo normativo.
                 case "vincular" -> {
                     servicio.vincularArticulo(u, enteroObligatorio(req, "idRequisito"), enteroObligatorio(req, "idArticulo"));
                     mensaje(req, "success", "Artículo normativo vinculado.");
@@ -121,6 +129,7 @@ public class AdminTramiteServlet extends ServletBase {
                     mensaje(req, "success", "Vínculo normativo retirado.");
                     ancla = "#requisitos";
                 }
+                // RF-13: regla que se aplicará al revisar documentos, sin recompilar.
                 case "regla" -> {
                     ReglaRevision r = new ReglaRevision();
                     r.setIdTramite(id);
@@ -147,6 +156,7 @@ public class AdminTramiteServlet extends ServletBase {
         } catch (ReglaNegocioException e) {
             mensaje(req, "danger", e.getMessage());
         }
+        // Vuelve al trámite, a la sección donde se hizo el cambio.
         redirigir(req, resp, id == null ? "/admin/tramite" : "/admin/tramite?id=" + id + ancla);
     }
 }

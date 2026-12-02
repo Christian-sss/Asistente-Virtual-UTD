@@ -1,4 +1,5 @@
 <%@ page pageEncoding="UTF-8" %>
+<%-- RF-12 y RF-13: datos del trámite, pasos, requisitos con sustento normativo y reglas de revisión. --%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="titulo" value="${tramite.id == 0 ? 'Nuevo trámite' : tramite.nombre}"/>
 <c:set var="menu" value="admin"/>
@@ -41,6 +42,7 @@
     <div class="card tarjeta mb-4">
         <div class="card-body">
             <h3 class="h6 titulo-seccion">Datos generales</h3>
+            <%-- Datos generales del trámite: al guardar queda pendiente de validación (RF-15). --%>
             <form method="post" action="${ctx}/admin/tramite" class="row g-3">
                 <input type="hidden" name="_csrf" value="${csrf}">
                 <input type="hidden" name="accion" value="guardar">

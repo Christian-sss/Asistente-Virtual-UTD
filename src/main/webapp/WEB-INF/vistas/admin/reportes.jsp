@@ -1,4 +1,5 @@
 <%@ page pageEncoding="UTF-8" %>
+<%-- RF-16: reportes por periodo con exportación a CSV; incluye la retroalimentación (RF-11). --%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="titulo" value="Reportes"/>
 <c:set var="menu" value="admin"/>

@@ -23,7 +23,7 @@ public class ConfiguracionWeb {
 
     private static final String PAGINA_ERROR = "/WEB-INF/vistas/error.jsp";
 
-    // Orden de inicio: configuración y pool de conexiones, luego la tarea de limpieza (RF-17)
+    // Orden de inicio: configuración y pool de conexiones, luego la tarea de limpieza (RN-05)
     @Bean
     public ServletListenerRegistrationBean<AplicacionListener> aplicacionListener() {
         ServletListenerRegistrationBean<AplicacionListener> registro =

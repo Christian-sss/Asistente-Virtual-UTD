@@ -35,6 +35,7 @@ public class AdminPreguntaServlet extends ServletBase {
         Integer idPregunta = entero(req, "idPregunta");
         try {
             switch (accion == null ? "" : accion) {
+                // Crea o edita el texto de una pregunta del árbol.
                 case "pregunta" -> {
                     servicio.guardarPregunta(u, idPregunta == null ? 0 : idPregunta, texto(req, "texto"));
                     mensaje(req, "success", "Pregunta guardada.");
@@ -47,6 +48,7 @@ public class AdminPreguntaServlet extends ServletBase {
                     OpcionRespuesta o = new OpcionRespuesta();
                     o.setIdPregunta(idPregunta);
                     o.setTexto(texto(req, "texto"));
+                    // Destino de la opción: "P" + id lleva a otra pregunta y "T" + id a un trámite.
                     String destino = req.getParameter("destino");
                     if (destino != null && destino.startsWith("P")) {
                         o.setIdPreguntaSiguiente(Integer.valueOf(destino.substring(1)));

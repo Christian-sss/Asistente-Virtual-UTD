@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 /**
- * Cambio de estado de un expediente registrado por el personal de la UTD (seguimiento, RF-10).
+ * Cambio de estado de un expediente registrado por el personal de la UTD (seguimiento, RF-17).
  */
 public class MovimientoExpediente {
 

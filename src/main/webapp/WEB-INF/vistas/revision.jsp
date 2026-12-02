@@ -1,4 +1,5 @@
 <%@ page pageEncoding="UTF-8" %>
+<%-- RF-06: formulario para subir el documento y pedir su revisión preliminar. --%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="titulo" value="Revisión preliminar"/>
 <c:set var="menu" value="revision"/>
@@ -14,6 +15,7 @@
 <div class="container mt-4" style="max-width: 860px">
     <div class="card tarjeta">
         <div class="card-body p-4">
+            <%-- multipart/form-data es obligatorio para poder enviar archivos. --%>
             <form method="post" action="${ctx}/revision" enctype="multipart/form-data" id="formRevision">
                 <input type="hidden" name="_csrf" value="${csrf}">
                 <div class="mb-3">
@@ -72,6 +74,7 @@
         <div class="col-md-4"><i class="bi bi-trash3 text-primary"></i> El documento se elimina automáticamente a las 24 horas.</div>
     </div>
 </div>
+<%-- Desactiva el botón mientras se revisa, para no enviar el archivo dos veces. --%>
 <script>
     document.getElementById('formRevision').addEventListener('submit', function () {
         var b = document.getElementById('btnRevisar');

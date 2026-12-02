@@ -63,17 +63,20 @@ public class GeneradorHojaRutaPdf {
             parrafo(t.getNombre(), negrita, 15, PRINCIPAL);
             parrafo(t.getDescripcion(), normal, 10, Color.DARK_GRAY);
             y -= 4;
+            // Datos generales; dato() omite los campos vacíos.
             dato("Código del procedimiento (TUPA)", t.getCodigoTupa());
             dato("Solicitud dirigida a", t.getDirigidoA());
             dato("Derecho de trámite", t.getPagoTexto());
             dato("Plazo referencial", t.getPlazoReferencial());
             dato("Calificación", t.getCalificacion());
 
+            // Pasos en orden, marcando los que requieren pago previo.
             titulo("Pasos a seguir");
             for (Paso p : t.getPasos()) {
                 parrafo(p.getOrden() + ". " + p.getDescripcion() + (p.isPagoPrevio() ? "  [PAGO PREVIO]" : ""), normal, 10, Color.BLACK);
             }
 
+            // Requisitos con el artículo normativo que los sustenta.
             titulo("Requisitos");
             for (Requisito r : t.getRequisitos()) {
                 parrafo("- " + r.getDescripcion() + (r.isObligatorio() ? "" : " (según corresponda)"), normal, 10, Color.BLACK);
@@ -82,6 +85,7 @@ public class GeneradorHojaRutaPdf {
                 }
             }
 
+            // Oficina donde se presenta el expediente.
             PuntoAtencion p = t.getPunto();
             if (p != null) {
                 titulo("Dónde presentar");
@@ -93,6 +97,7 @@ public class GeneradorHojaRutaPdf {
                 }
             }
 
+            // Solo se muestra la secuencia si hay que visitar otras oficinas.
             java.util.List<PuntoAtencion> secuencia = t.getSecuenciaVisita();
             if (secuencia.size() > 1 || (secuencia.size() == 1 && secuencia.get(0) != p)) {
                 titulo("Secuencia de visita");
@@ -109,6 +114,7 @@ public class GeneradorHojaRutaPdf {
                     + ". Fuente: TUPA UNJBG, R.R. N.° 11021-2023-UNJBG.", normal, 8, Color.GRAY);
             cs.close();
             ByteArrayOutputStream out = new ByteArrayOutputStream();
+            // Devuelve el PDF en bytes para enviarlo al navegador.
             doc.save(out);
             return out.toByteArray();
         }
@@ -157,6 +163,7 @@ public class GeneradorHojaRutaPdf {
     }
 
     private void espacio(float necesario) throws IOException {
+        // Si el texto ya no entra, continúa en una página nueva.
         if (y - necesario < MARGEN) {
             Color c = Color.BLACK;
             nuevaPagina();
@@ -175,6 +182,7 @@ public class GeneradorHojaRutaPdf {
     private List<String> partir(String s, PDType1Font f, float tam) throws IOException {
         List<String> lineas = new ArrayList<>();
         StringBuilder actual = new StringBuilder();
+        // Parte el texto en líneas que quepan en el ancho de la página.
         for (String palabra : s.split(" ")) {
             String prueba = actual.isEmpty() ? palabra : actual + " " + palabra;
             if (f.getStringWidth(prueba) / 1000 * tam > ANCHO && !actual.isEmpty()) {

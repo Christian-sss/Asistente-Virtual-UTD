@@ -60,6 +60,7 @@ public class ServicioUbicacion extends ServicioBase {
 
     public void eliminarDependencia(UsuarioAdministrativo u, int id) {
         enTransaccion(cn -> {
+            // No se borra una dependencia que todavía tiene oficinas.
             if (dao.contarPuntosDeDependencia(cn, id) > 0) {
                 throw new ReglaNegocioException("No se puede eliminar: la dependencia tiene puntos de atención. Elimínelos o reasígnelos primero.");
             }
@@ -78,15 +79,18 @@ public class ServicioUbicacion extends ServicioBase {
         if (p.getIdDependencia() == null) {
             throw new ReglaNegocioException("Seleccione la dependencia del punto de atención.");
         }
+        // Latitud y longitud van juntas: las dos o ninguna.
         if ((p.getLatitud() == null) != (p.getLongitud() == null)) {
             throw new ReglaNegocioException("Indique la latitud y la longitud del punto, o deje ambas vacías.");
         }
+        // Evita puntos fuera de Tacna (por ejemplo, coordenadas invertidas).
         if (p.getLatitud() != null && !Mapa.dentroDeTacna(p.getLatitud(), p.getLongitud())) {
             throw new ReglaNegocioException("La ubicación debe estar en la ciudad de Tacna (latitud entre "
                     + Mapa.LAT_MIN + " y " + Mapa.LAT_MAX + ", longitud entre " + Mapa.LON_MIN + " y " + Mapa.LON_MAX
                     + "). Revise que no haya invertido la latitud y la longitud.");
         }
         enTransaccion(cn -> {
+            // Al guardar se actualiza la fecha de última verificación (RN-12).
             dao.guardarPunto(cn, p);
             bitacora.insertar(cn, u.getId(), "punto_atencion", p.getId() == 0 ? "REGISTRO" : "EDICION", null,
                     p.getNombre() + (p.getLatitud() == null ? "" : " (" + p.getLatitud() + ", " + p.getLongitud() + ")"));
@@ -110,10 +114,12 @@ public class ServicioUbicacion extends ServicioBase {
             throw new ReglaNegocioException("Seleccione el tipo de canal.");
         }
         String v = c.getValor().strip();
+        // Los canales web deben tener la dirección completa con https://.
         boolean web = Set.of("PORTAL", "MESA_PARTES_VIRTUAL", "PLATAFORMA", "RED_SOCIAL").contains(c.getTipo());
         if (web && !v.startsWith("https://") && !v.startsWith("http://")) {
             throw new ReglaNegocioException("Para un portal, plataforma o mesa de partes virtual indique la dirección completa (https://...).");
         }
+        // Uno o más correos separados por comas.
         if ("CORREO".equals(c.getTipo()) && !v.matches("[^\\s@,]+@[^\\s@,]+(\\s*,\\s*[^\\s@,]+@[^\\s@,]+)*")) {
             throw new ReglaNegocioException("Indique uno o más correos válidos separados por comas.");
         }
@@ -138,6 +144,7 @@ public class ServicioUbicacion extends ServicioBase {
     public void guardarRegla(UsuarioAdministrativo u, ReglaDerivacion r) {
         obligatorio(r.getTema(), "El tema de la regla es obligatorio.");
         obligatorio(r.getPalabrasClave(), "Escriba al menos una palabra clave.");
+        // Toda regla debe apuntar a la dependencia que atiende el tema.
         if (r.getIdDependencia() == 0) {
             throw new ReglaNegocioException("Seleccione la dependencia competente.");
         }
@@ -182,6 +189,7 @@ public class ServicioUbicacion extends ServicioBase {
 
         public static boolean dentroDeTacna(BigDecimal lat, BigDecimal lon) {
             double la = lat.doubleValue(), lo = lon.doubleValue();
+            // Rectángulo aproximado que cubre la ciudad de Tacna.
             return la >= LAT_MIN && la <= LAT_MAX && lo >= LON_MIN && lo <= LON_MAX;
         }
     }

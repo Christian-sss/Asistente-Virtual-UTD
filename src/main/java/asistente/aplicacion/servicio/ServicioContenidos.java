@@ -114,6 +114,7 @@ public class ServicioContenidos extends ServicioBase {
         }
         return enTransaccion(cn -> {
             String antes = null;
+            // Al editar, guarda el nombre anterior para la bitácora.
             if (c.getId() != 0) {
                 for (Categoria x : tramiteDAO.listarCategorias(cn)) {
                     if (x.getId() == c.getId()) {
@@ -129,6 +130,7 @@ public class ServicioContenidos extends ServicioBase {
 
     public void eliminarCategoria(UsuarioAdministrativo u, int idCategoria) {
         enTransaccion(cn -> {
+            // Una categoría con trámites no se puede eliminar.
             if (tramiteDAO.contarTramitesDeCategoria(cn, idCategoria) > 0) {
                 throw new ReglaNegocioException("No se puede eliminar: la categoría tiene trámites. Muévalos a otra categoría primero.");
             }
@@ -148,6 +150,7 @@ public class ServicioContenidos extends ServicioBase {
         if (actual == null) {
             throw new ReglaNegocioException("El trámite no existe.");
         }
+        // Guarda una copia de lo publicado solo la primera vez que se modifica.
         if (actual.isPublicado() && tramiteDAO.leerVersionPublicada(cn, idTramite) == null) {
             tramiteDAO.guardarVersionPublicada(cn, idTramite, VersionPublicada.serializar(actual));
         }
@@ -162,11 +165,13 @@ public class ServicioContenidos extends ServicioBase {
     public int guardarTramite(UsuarioAdministrativo u, Tramite t) {
         validarTramite(t);
         return enTransaccion(cn -> {
+            // Trámite nuevo: se registra sin publicar.
             if (t.getId() == 0) {
                 int id = tramiteDAO.insertar(cn, t);
                 bitacora.insertar(cn, u.getId(), "tramite", "REGISTRO", null, t.getCodigo() + " - " + t.getNombre());
                 return id;
             }
+            // Trámite existente: copia lo publicado, actualiza y queda pendiente de validación.
             conservarVersionPublicada(cn, t.getId());
             Tramite antes = tramiteDAO.buscarPorId(cn, t.getId());
             tramiteDAO.actualizar(cn, t);
@@ -266,6 +271,7 @@ public class ServicioContenidos extends ServicioBase {
         if (vacio(o.getTexto())) {
             throw new ReglaNegocioException("Escriba el texto de la opción.");
         }
+        // Cada opción lleva a una pregunta o a un trámite, nunca a ambos.
         if ((o.getIdTramite() == null) == (o.getIdPreguntaSiguiente() == null)) {
             throw new ReglaNegocioException("La opción debe conducir a una pregunta siguiente o a un trámite (solo uno).");
         }
@@ -289,6 +295,7 @@ public class ServicioContenidos extends ServicioBase {
         if (vacio(r.getDescripcion())) {
             throw new ReglaNegocioException("Escriba la descripción del requisito.");
         }
+        // RF-13: todo requisito obligatorio necesita su artículo normativo.
         if (r.isObligatorio() && idArticulo == null) {
             throw new ReglaNegocioException("Todo requisito obligatorio debe vincularse al artículo normativo que lo sustenta.");
         }
@@ -342,6 +349,7 @@ public class ServicioContenidos extends ServicioBase {
         if (vacio(r.getCriterio()) || vacio(r.getMensajeCorreccion())) {
             throw new ReglaNegocioException("El criterio y el mensaje de corrección son obligatorios.");
         }
+        // Regla de dato: se comprueba que la expresión regular sea válida antes de guardarla.
         if ("DATO_OBLIGATORIO".equals(r.getTipo())) {
             if (vacio(r.getExpresion())) {
                 throw new ReglaNegocioException("Una regla de dato obligatorio necesita una expresión regular.");
@@ -352,6 +360,7 @@ public class ServicioContenidos extends ServicioBase {
                 throw new ReglaNegocioException("La expresión regular no es válida: " + e.getDescription());
             }
         } else {
+            // Cualquier otro tipo se guarda como confirmación asistida (sin expresión).
             r.setTipo("CONFIRMACION_ASISTIDA");
             r.setExpresion(null);
         }
@@ -389,6 +398,7 @@ public class ServicioContenidos extends ServicioBase {
                 bitacora.insertar(cn, u.getId(), "normativa", "REGISTRO", null, n.getNombreCompleto());
                 return id;
             }
+            // Al editar una norma se registra si estaba vigente y si lo sigue.
             Normativa antes = normativaDAO.buscarPorId(cn, n.getId());
             normativaDAO.actualizar(cn, n);
             bitacora.insertar(cn, u.getId(), "normativa", "EDICION",

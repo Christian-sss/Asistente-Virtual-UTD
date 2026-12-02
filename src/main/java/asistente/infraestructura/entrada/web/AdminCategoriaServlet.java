@@ -33,12 +33,14 @@ public class AdminCategoriaServlet extends ServletBase {
         UsuarioAdministrativo u = usuario(req);
         String accion = req.getParameter("accion");
         try {
+            // La acción del formulario decide si se elimina o se guarda la categoría.
             if ("eliminar".equals(accion)) {
                 servicio.eliminarCategoria(u, enteroObligatorio(req, "id"));
                 mensaje(req, "success", "Categoría eliminada.");
             } else {
                 Categoria c = new Categoria();
                 Integer id = entero(req, "id");
+                // Id 0 significa categoría nueva; con id se actualiza la existente.
                 c.setId(id == null ? 0 : id);
                 c.setNombre(texto(req, "nombre"));
                 c.setDescripcion(texto(req, "descripcion"));
@@ -51,6 +53,7 @@ public class AdminCategoriaServlet extends ServletBase {
         } catch (ReglaNegocioException e) {
             mensaje(req, "danger", e.getMessage());
         } catch (IllegalStateException e) {
+            // La base de datos rechaza nombres repetidos.
             mensaje(req, "danger", "No se pudo guardar: verifique que el nombre de la categoría no esté repetido.");
         }
         redirigir(req, resp, "/admin/categorias");

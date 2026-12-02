@@ -49,6 +49,7 @@ public class ServicioValidacion extends ServicioBase {
             if (propuesta == null) {
                 return null;
             }
+            // Junta la versión nueva, la publicada y lo que falta para poder publicar.
             return new Comparacion(propuesta, orientacion.versionPublica(cn, idTramite), incumplimientos(cn, propuesta));
         });
     }
@@ -59,15 +60,18 @@ public class ServicioValidacion extends ServicioBase {
             if (t == null) {
                 throw new ReglaNegocioException("El trámite no existe.");
             }
+            // Solo se aprueba lo que está pendiente.
             if (!t.isPendiente()) {
                 throw new ReglaNegocioException("El trámite no tiene cambios pendientes de validación.");
             }
+            // No se publica si incumple RN-10.
             List<String> faltas = incumplimientos(cn, t);
             if (!faltas.isEmpty()) {
                 throw new ReglaNegocioException("No se puede publicar: " + String.join(" ", faltas));
             }
             t.setPublicado(true);
             t.setEstadoContenido("PUBLICADO");
+            // Publica y guarda esta versión como la nueva copia aprobada.
             tramiteDAO.aprobar(cn, idTramite, VersionPublicada.serializar(t));
             bitacora.insertar(cn, u.getId(), "tramite", "PUBLICACION", t.getCodigo() + ": pendiente",
                     t.getCodigo() + ": publicado (validado por " + u.getUsuario() + ")");
@@ -80,6 +84,7 @@ public class ServicioValidacion extends ServicioBase {
             throw new ReglaNegocioException("Escriba las observaciones para el administrador de contenidos.");
         }
         String obs = observacion.strip();
+        // La observación se corta a 600 caracteres.
         if (obs.length() > 600) {
             obs = obs.substring(0, 600);
         }
@@ -102,6 +107,7 @@ public class ServicioValidacion extends ServicioBase {
         if (t.getPasos().isEmpty()) {
             l.add("El trámite debe tener al menos un paso.");
         }
+        // Cuenta los requisitos obligatorios sin artículo de una norma vigente.
         int sinSustento = tramiteDAO.contarRequisitosSinSustento(cn, t.getId());
         if (sinSustento > 0) {
             l.add(sinSustento + " requisito(s) obligatorio(s) no están vinculados a un artículo de una norma vigente.");

@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * Eliminación automática de los documentos y revisiones vencidos (RF-17).
+ * Eliminación automática de los documentos y revisiones vencidos (RF-06, RN-05).
  */
 @Service
 public class ServicioLimpieza extends ServicioBase {
@@ -27,11 +27,14 @@ public class ServicioLimpieza extends ServicioBase {
     /** Elimina archivos y revisiones con fecha de expiración vencida; devuelve la cantidad eliminada. */
     public int eliminarVencidos(String origen) {
         return enTransaccion(cn -> {
+            // Busca las revisiones con más de 24 horas desde su carga.
             List<RevisionDocumento> vencidas = revisionDAO.buscarVencidas(cn, LocalDateTime.now());
             for (RevisionDocumento r : vencidas) {
+                // Borra el archivo del disco y luego su registro en la base de datos.
                 almacenamiento.eliminar(r.getNombreArchivoUuid());
                 revisionDAO.eliminar(cn, r.getId());
             }
+            // Anota cuándo se limpió y si fue automático o manual.
             revisionDAO.registrarLimpieza(cn, vencidas.size(), origen);
             return vencidas.size();
         });

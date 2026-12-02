@@ -11,7 +11,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 /**
- * Acceso a los expedientes y sus movimientos (seguimiento, RF-10).
+ * Acceso a los expedientes y sus movimientos (seguimiento, RF-17).
  */
 @Repository
 public class ExpedienteDAO implements ExpedienteRepositorio {

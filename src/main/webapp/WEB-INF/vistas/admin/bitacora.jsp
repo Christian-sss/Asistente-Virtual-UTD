@@ -1,4 +1,5 @@
 <%@ page pageEncoding="UTF-8" %>
+<%-- Bitácora: historial de cambios hechos en el panel. --%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="titulo" value="Bitácora"/>
 <c:set var="menu" value="admin"/>

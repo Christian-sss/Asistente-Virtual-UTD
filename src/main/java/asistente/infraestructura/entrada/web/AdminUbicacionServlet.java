@@ -28,6 +28,7 @@ public class AdminUbicacionServlet extends ServletBase {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         req.setAttribute("dependencias", servicio.dependencias());
+        // Pantalla de reglas de derivación (palabras clave por dependencia).
         if ("/admin/derivacion".equals(req.getServletPath())) {
             req.setAttribute("reglas", servicio.reglas());
             req.setAttribute("editarId", entero(req, "id"));
@@ -37,6 +38,7 @@ public class AdminUbicacionServlet extends ServletBase {
         req.setAttribute("dependenciaSel", entero(req, "dependencia"));
         req.setAttribute("puntoSel", entero(req, "punto"));
         req.setAttribute("canalSel", entero(req, "canal"));
+        // Centro del mapa donde el administrador hace clic para ubicar un punto.
         req.setAttribute("mapaLat", ServicioUbicacion.Mapa.CENTRO_LAT);
         req.setAttribute("mapaLon", ServicioUbicacion.Mapa.CENTRO_LON);
         req.setAttribute("mapaZoom", ServicioUbicacion.Mapa.ZOOM);
@@ -47,6 +49,7 @@ public class AdminUbicacionServlet extends ServletBase {
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         UsuarioAdministrativo u = usuario(req);
         String accion = req.getParameter("accion");
+        // Vuelve a la misma pantalla desde la que se envió el formulario.
         String volver = "/admin/derivacion".equals(req.getServletPath()) ? "/admin/derivacion" : "/admin/ubicaciones";
         Integer dep = entero(req, "idDependencia");
         try {
@@ -66,6 +69,7 @@ public class AdminUbicacionServlet extends ServletBase {
                     dep = null;
                     mensaje(req, "success", "Dependencia eliminada.");
                 }
+                // Punto de atención con latitud y longitud tomadas del mapa.
                 case "punto" -> {
                     PuntoAtencion p = new PuntoAtencion();
                     Integer id = entero(req, "id");
@@ -87,6 +91,7 @@ public class AdminUbicacionServlet extends ServletBase {
                     servicio.eliminarPunto(u, enteroObligatorio(req, "id"));
                     mensaje(req, "success", "Punto de atención eliminado. Los trámites que lo usaban quedaron sin punto asignado.");
                 }
+                // Canal digital: portal, correo, teléfono o plataforma de la dependencia.
                 case "canal" -> {
                     CanalDigital c = new CanalDigital();
                     Integer id = entero(req, "id");
@@ -103,6 +108,7 @@ public class AdminUbicacionServlet extends ServletBase {
                     servicio.eliminarCanal(u, enteroObligatorio(req, "id"));
                     mensaje(req, "success", "Canal digital eliminado.");
                 }
+                // Regla de derivación: tema, palabras clave e indicación al usuario.
                 case "regla" -> {
                     ReglaDerivacion r = new ReglaDerivacion();
                     Integer id = entero(req, "id");

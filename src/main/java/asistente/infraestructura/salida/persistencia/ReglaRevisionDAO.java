@@ -18,6 +18,7 @@ import java.util.List;
 public class ReglaRevisionDAO implements ReglaRevisionRepositorio {
 
     public List<ReglaRevision> listarPorTramite(Connection cn, int idTramite, boolean soloActivas) throws SQLException {
+        // Las reglas se leen de la base de datos en cada revisión: cambiarlas no requiere recompilar.
         String sql = "SELECT * FROM regla_revision WHERE id_tramite = ? " + (soloActivas ? "AND activa " : "")
                 + "ORDER BY tipo, id_regla";
         List<ReglaRevision> l = new ArrayList<>();

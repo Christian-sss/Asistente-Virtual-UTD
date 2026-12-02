@@ -1,4 +1,5 @@
 <%@ page pageEncoding="UTF-8" %>
+<%-- RF-08: detalle de una norma con sus artículos y los requisitos que sustenta. --%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="titulo" value="${normativa.nombreCompleto}"/>
 <c:set var="menu" value="normativa"/>

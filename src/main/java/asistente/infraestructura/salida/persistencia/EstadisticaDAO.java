@@ -24,6 +24,7 @@ import java.util.List;
 public class EstadisticaDAO implements EstadisticaRepositorio {
 
     // ------------------------------------------------------------------ registro
+    // Conteo anónimo: no guarda datos de quién consultó (RN-14).
     public void registrarConsulta(Connection cn, String tipo, Integer idTramite, Integer idDependencia) throws SQLException {
         try (PreparedStatement ps = cn.prepareStatement(
                 "INSERT INTO registro_consulta (tipo, id_tramite, id_dependencia) VALUES (?,?,?)")) {
@@ -36,6 +37,7 @@ public class EstadisticaDAO implements EstadisticaRepositorio {
 
     public void registrarObservaciones(Connection cn, int idRevision, int idTramite, List<ResultadoCriterio> resultados)
             throws SQLException {
+        // Copia de cada criterio para el reporte de observaciones frecuentes.
         String sql = "INSERT INTO registro_observacion (id_revision, id_tramite, criterio, tipo, resultado) VALUES (?,?,?,?,?)";
         try (PreparedStatement ps = cn.prepareStatement(sql)) {
             for (ResultadoCriterio r : resultados) {
@@ -62,6 +64,7 @@ public class EstadisticaDAO implements EstadisticaRepositorio {
     }
 
     // ------------------------------------------------------------------ retroalimentación (RF-11)
+    // RF-11: guarda el aviso; queda como no atendido.
     public void registrarRetroalimentacion(Connection cn, Retroalimentacion r) throws SQLException {
         try (PreparedStatement ps = cn.prepareStatement(
                 "INSERT INTO retroalimentacion (id_tramite, tipo, comentario) VALUES (?,?,?)")) {
@@ -114,6 +117,7 @@ public class EstadisticaDAO implements EstadisticaRepositorio {
 
     // ------------------------------------------------------------------ reportes (RF-16)
     public Reporte tramitesMasConsultados(Connection cn, LocalDate desde, LocalDate hasta) throws SQLException {
+        // RF-16: FILTER cuenta por separado cada tipo de consulta en una sola fila.
         String sql = "SELECT t.codigo AS \"Código\", t.nombre AS \"Trámite\", "
                 + "count(*) FILTER (WHERE rc.tipo = 'HOJA_RUTA') AS \"Hojas de ruta\", "
                 + "count(*) FILTER (WHERE rc.tipo = 'PDF') AS \"PDF descargados\", "
@@ -126,6 +130,7 @@ public class EstadisticaDAO implements EstadisticaRepositorio {
     }
 
     public Reporte consultasPorServicio(Connection cn, LocalDate desde, LocalDate hasta) throws SQLException {
+        // Traduce los códigos internos a nombres que entiende el personal.
         String sql = "SELECT CASE tipo WHEN 'HOJA_RUTA' THEN 'Hoja de ruta' WHEN 'PDF' THEN 'Descarga de PDF' "
                 + "WHEN 'ORIENTACION' THEN 'Orientación guiada' WHEN 'NORMATIVA' THEN 'Consulta normativa' "
                 + "WHEN 'UBICACION' THEN 'Ubicación y canales' WHEN 'DERIVACION' THEN 'Cargo, expediente y derivación' "
@@ -135,6 +140,7 @@ public class EstadisticaDAO implements EstadisticaRepositorio {
     }
 
     public Reporte observacionesFrecuentes(Connection cn, LocalDate desde, LocalDate hasta) throws SQLException {
+        // Criterios con más observaciones y el porcentaje de veces que salieron observados.
         String sql = "SELECT ro.criterio AS \"Criterio\", coalesce(t.nombre, '(trámite eliminado)') AS \"Trámite\", "
                 + "count(*) FILTER (WHERE ro.resultado = 'OBSERVADO') AS \"Observado\", "
                 + "count(*) FILTER (WHERE ro.resultado = 'NO_VERIFICABLE') AS \"No verificable\", "

@@ -29,6 +29,7 @@ public class ServicioDerivacion extends ServicioBase {
 
     /** Hasta tres dependencias ordenadas por coincidencia; lista vacía si ninguna regla aplica. */
     public List<Derivacion> derivar(String consulta) {
+        // Limpia la consulta: minúsculas, sin tildes ni signos, con espacios a los lados.
         String q = " " + ServicioOrientacion.normalizar(consulta).replaceAll("[^a-z0-9ñ ]", " ").replaceAll("\\s+", " ") + " ";
         if (q.isBlank()) {
             return List.of();
@@ -36,16 +37,19 @@ public class ServicioDerivacion extends ServicioBase {
         return consultar(cn -> {
             List<Derivacion> l = new ArrayList<>();
             List<Dependencia> dependencias = dao.listarDependencias(cn);
+            // Recorre las reglas activas y cuenta cuántas palabras clave aparecen.
             for (ReglaDerivacion r : dao.listarReglas(cn, true)) {
                 List<String> encontradas = new ArrayList<>();
                 int puntaje = 0;
                 for (String palabra : r.getPalabrasClave().split(",")) {
                     String p = ServicioOrientacion.normalizar(palabra).replaceAll("\\s+", " ");
+                    // Compara palabras completas, no pedazos de palabra.
                     if (!p.isEmpty() && q.contains(" " + p + " ")) {
                         encontradas.add(palabra.strip());
                         puntaje += p.split(" ").length;   // las frases de varias palabras pesan más
                     }
                 }
+                // Una dependencia aparece una sola vez, con su regla de mayor puntaje.
                 if (puntaje > 0) {
                     Dependencia d = dependencias.stream().filter(x -> x.getId() == r.getIdDependencia()).findFirst().orElse(null);
                     if (d != null && l.stream().noneMatch(x -> x.dependencia().getId() == d.getId())) {
@@ -60,6 +64,7 @@ public class ServicioDerivacion extends ServicioBase {
                     }
                 }
             }
+            // Muestra como máximo las 3 dependencias con más coincidencias.
             l.sort(Comparator.comparingInt(Derivacion::puntaje).reversed());
             return l.size() > 3 ? l.subList(0, 3) : l;
         });

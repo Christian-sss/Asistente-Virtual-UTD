@@ -1,4 +1,5 @@
 <%@ page pageEncoding="UTF-8" %>
+<%-- RF-13: normativas y sus artículos, con vigencia y fuente oficial. --%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="titulo" value="Normativas"/>
 <c:set var="menu" value="admin"/>

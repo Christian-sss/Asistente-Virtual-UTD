@@ -1,4 +1,5 @@
 <%@ page pageEncoding="UTF-8" %>
+<%-- RF-08: buscador de normativa por palabra clave, trámite o tipo de documento. --%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="titulo" value="Normativa"/>
 <c:set var="menu" value="normativa"/>

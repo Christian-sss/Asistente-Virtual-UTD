@@ -1,4 +1,5 @@
 <%@ page pageEncoding="UTF-8" %>
+<%-- RF-01: cambio de contraseña del usuario que inició sesión. --%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="titulo" value="Cambiar contraseña"/>
 <c:set var="menu" value="admin"/>

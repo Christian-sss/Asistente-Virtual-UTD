@@ -44,6 +44,7 @@ public class AuthFilter implements Filter {
         HttpServletResponse resp = (HttpServletResponse) response;
         HttpSession s = req.getSession(false);
         UsuarioAdministrativo u = s == null ? null : (UsuarioAdministrativo) s.getAttribute(ServletBase.USUARIO);
+        // Sin sesión iniciada no se entra al panel: va al login.
         if (u == null) {
             resp.sendRedirect(req.getContextPath() + "/login");
             return;
@@ -59,6 +60,7 @@ public class AuthFilter implements Filter {
             s.setAttribute(ServletBase.USUARIO, vigente);
             u = vigente;
         }
+        // Decide si el rol puede usar esta ruta (consultar con GET o modificar con POST).
         String ruta = req.getRequestURI().substring(req.getContextPath().length());
         boolean post = "POST".equalsIgnoreCase(req.getMethod());
         boolean permitido = switch (u.getRol()) {
@@ -70,10 +72,12 @@ public class AuthFilter implements Filter {
             resp.sendError(HttpServletResponse.SC_FORBIDDEN, "Su rol no tiene permiso para esta operación.");
             return;
         }
+        // Todo cambio del panel debe traer el token CSRF de la sesión.
         if (post && !ServletBase.csrfValido(req)) {
             resp.sendError(HttpServletResponse.SC_FORBIDDEN, "Solicitud no válida (token de seguridad).");
             return;
         }
+        // Pasó todos los controles: continúa hacia el servlet solicitado.
         chain.doFilter(req, resp);
     }
 }

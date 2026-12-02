@@ -37,6 +37,7 @@ public class RevisionServlet extends ServletBase {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        // RF-07: reporte de conformidad, visible solo para la sesión que subió el archivo (RN-06).
         if ("/revision/reporte".equals(req.getServletPath())) {
             Integer id = entero(req, "id");
             RevisionDocumento r = id == null ? null : servicio.reporte(id, token(req.getSession()));
@@ -50,6 +51,7 @@ public class RevisionServlet extends ServletBase {
             vista(req, resp, "reporte");
             return;
         }
+        // Formulario de carga: trámites y, si ya eligió uno, sus requisitos.
         req.setAttribute("tramites", orientacion.buscarTramites(null, null));
         Integer sel = entero(req, "tramite");
         req.setAttribute("tramiteSel", sel);
@@ -73,6 +75,7 @@ public class RevisionServlet extends ServletBase {
                 resp.sendError(HttpServletResponse.SC_FORBIDDEN, "Solicitud no válida (token de seguridad).");
                 return;
             }
+            // RF-07: el usuario confirma lo que el sistema no puede verificar solo (firma, fotos, anexos).
             if ("/revision/confirmacion".equals(req.getServletPath())) {
                 int id = enteroObligatorio(req, "revision");
                 Set<Integer> confirmados = new HashSet<>();
@@ -87,6 +90,7 @@ public class RevisionServlet extends ServletBase {
                 redirigir(req, resp, "/revision/reporte?id=" + id);
                 return;
             }
+            // Toma el archivo subido; si pasa de 10 MB salta IllegalStateException.
             archivo = req.getPart("archivo");
         } catch (IllegalStateException e) {
             mensaje(req, "danger", "El archivo supera el tamaño máximo de 10 MB.");
@@ -102,6 +106,7 @@ public class RevisionServlet extends ServletBase {
         if (req.getParameter("acepto") != null) {
             s.setAttribute(CLAUSULA, Boolean.TRUE);
         }
+        // Debe aceptar la cláusula de datos personales antes de subir un documento.
         if (!Boolean.TRUE.equals(s.getAttribute(CLAUSULA))) {
             mensaje(req, "warning", "Para cargar un documento debe aceptar la cláusula de tratamiento de datos personales.");
             redirigir(req, resp, "/revision" + (idTramite == null ? "" : "?tramite=" + idTramite));
@@ -112,15 +117,18 @@ public class RevisionServlet extends ServletBase {
             redirigir(req, resp, "/revision" + (idTramite == null ? "" : "?tramite=" + idTramite));
             return;
         }
+        // Se queda solo con el nombre del archivo, sin rutas del equipo del usuario.
         String nombre = Path.of(archivo.getSubmittedFileName() == null ? "documento" : archivo.getSubmittedFileName())
                 .getFileName().toString();
         byte[] contenido;
+        // Lee el contenido en memoria y borra el temporal del servidor.
         try (InputStream in = archivo.getInputStream()) {
             contenido = in.readAllBytes();
         } finally {
             archivo.delete();
         }
         try {
+            // Valida el archivo, aplica las reglas de revisión y guarda el resultado.
             int id = servicio.revisar(idTramite, entero(req, "requisito"), nombre, contenido, token(s));
             redirigir(req, resp, "/revision/reporte?id=" + id);
         } catch (ReglaNegocioException e) {

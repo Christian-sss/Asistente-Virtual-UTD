@@ -22,10 +22,12 @@ public class AdminValidacionServlet extends ServletBase {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        // Trámites pendientes de validar y los devueltos con observaciones.
         req.setAttribute("pendientes", servicio.pendientes());
         req.setAttribute("devueltos", servicio.devueltos());
         Integer id = entero(req, "id");
         if (id != null) {
+            // Compara la versión publicada con la nueva para ver qué cambió.
             ServicioValidacion.Comparacion c = servicio.comparar(id);
             if (c == null) {
                 resp.sendError(HttpServletResponse.SC_NOT_FOUND, "El trámite no existe.");
@@ -41,6 +43,7 @@ public class AdminValidacionServlet extends ServletBase {
         int id;
         try {
             id = enteroObligatorio(req, "id");
+            // Aprobar publica el trámite; devolver exige una observación.
             if ("aprobar".equals(req.getParameter("accion"))) {
                 servicio.aprobar(usuario(req), id);
                 mensaje(req, "success", "Trámite aprobado y publicado.");

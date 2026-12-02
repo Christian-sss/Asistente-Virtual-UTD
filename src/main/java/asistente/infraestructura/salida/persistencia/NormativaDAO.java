@@ -27,6 +27,7 @@ public class NormativaDAO implements NormativaRepositorio {
 
     /** Búsqueda por palabra clave, trámite y tipo de documento normativo (RF-08). */
     public List<Normativa> buscar(Connection cn, String texto, Integer idTramite, String tipo) throws SQLException {
+        // Une norma, artículos, requisitos y trámites para buscar en todos a la vez.
         StringBuilder sql = new StringBuilder("SELECT DISTINCT n.* FROM normativa n "
                 + "LEFT JOIN articulo_normativo a USING (id_normativa) "
                 + "LEFT JOIN requisito_articulo ra USING (id_articulo) "
@@ -34,6 +35,7 @@ public class NormativaDAO implements NormativaRepositorio {
                 + "LEFT JOIN tramite t ON t.id_tramite = r.id_tramite WHERE TRUE ");
         List<Object> params = new ArrayList<>();
         if (texto != null && !texto.isBlank()) {
+            // ILIKE busca sin distinguir mayúsculas; el mismo texto se usa en las 4 columnas.
             sql.append("AND (n.titulo ILIKE ? OR n.numero ILIKE ? OR a.contenido ILIKE ? OR t.nombre ILIKE ?) ");
             String p = "%" + texto.trim() + "%";
             for (int i = 0; i < 4; i++) {
@@ -60,6 +62,7 @@ public class NormativaDAO implements NormativaRepositorio {
                 }
             }
         }
+        // A cada norma encontrada se le cargan sus artículos.
         for (Normativa n : l) {
             n.setArticulos(listarArticulos(cn, n.getId(), idTramite));
         }
@@ -96,6 +99,7 @@ public class NormativaDAO implements NormativaRepositorio {
                 }
             }
         }
+        // Solo muestra requisitos de trámites publicados.
         String sql = "SELECT t.nombre || ': ' || r.descripcion AS req FROM requisito_articulo ra "
                 + "JOIN requisito r USING (id_requisito) JOIN tramite t ON t.id_tramite = r.id_tramite "
                 + "WHERE ra.id_articulo = ? AND t.estado_contenido = 'PUBLICADO' "
@@ -112,6 +116,7 @@ public class NormativaDAO implements NormativaRepositorio {
             }
         }
         if (idTramite != null) {
+            // Al filtrar por trámite, quedan solo los artículos que lo sustentan.
             l.removeIf(a -> a.getRequisitosSustentados().isEmpty());
         }
         return l;
@@ -138,6 +143,7 @@ public class NormativaDAO implements NormativaRepositorio {
     }
 
     public int insertar(Connection cn, Normativa n) throws SQLException {
+        // Al guardar se marca la fecha de hoy como última verificación.
         String sql = "INSERT INTO normativa (tipo, numero, titulo, organo_emisor, fecha_aprobacion, vigente, fuente_oficial, "
                 + "fecha_ultima_verificacion) VALUES (?,?,?,?,?,?,?, CURRENT_DATE)";
         try (PreparedStatement ps = cn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
