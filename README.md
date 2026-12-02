@@ -60,7 +60,7 @@ Reunir en un solo lugar la información oficial de los trámites y acompañar al
 
 ## Requerimientos funcionales
 
-La versión 2.0 cubre los 17 requerimientos funcionales del SRS (FD03 v1.3) y del SAD (FD04 v1.2).
+La versión 3.0 cubre los 17 requerimientos funcionales.
 
 | RF | Requerimiento | Ruta | Componentes principales |
 |----|---------------|------|-------------------------|
